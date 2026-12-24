@@ -1,14 +1,14 @@
-# 轻页 LitePress · 免数据库、带后台编辑的静态站模板
+# 轻页 XinPress · 免数据库、带后台编辑的静态站模板
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gaomeluo/litepress-template)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/gaomeluo/xinpress-template)
 
 Hugo 静态站 + GitHub 仓库即数据库 + Cloudflare Pages 托管 + 自带浏览器文章后台。零服务器、零数据库、零月费，MIT 开源。
 
 ## 发布者：把本模板变成可一键部署的公开仓库
 
-1. 把本目录推到你的 GitHub 公开仓库（例如 `gaomeluo/litepress-template`）
+1. 把本目录推到你的 GitHub 公开仓库（例如 `gaomeluo/xinpress-template`）
 2. 仓库 Settings → 勾选 **Template repository**（这样客户也能用 `Use this template` 复制）
-3. 把本 README 顶部按钮链接里的 `gaomeluo/litepress-template` 换成你的真实仓库名
+3. 把本 README 顶部按钮链接里的 `gaomeluo/xinpress-template` 换成你的真实仓库名
 4. 在产品官网 `product-site/index.html` 底部脚本里，把 `TEMPLATE_REPO` 改成同一个仓库名
 
 ## 客户：一键部署（约 3 分钟）
