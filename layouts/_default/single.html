@@ -1,0 +1,22 @@
+{{ define "main" }}
+<div class="layout single-layout">
+  <div class="main-col">
+    <article class="card post">
+      <h1 class="post-title">{{ .Title }}</h1>
+      <div class="meta">
+        <time>{{ .Date.Format "2006-01-02" }}</time>
+        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
+        {{ range .Params.tags }}<span class="tag muted">{{ . }}</span>{{ end }}
+      </div>
+      <div class="content">{{ .Content }}</div>
+      <div class="edit-hint"><a href="/editor/">✎ 在后台编辑此文</a></div>
+    </article>
+  </div>
+  <aside class="side-col">
+    <section class="card side"><h3>站点</h3><p>{{ .Site.Params.description }}</p><a class="side-link" href="/editor/">打开文章后台 →</a></section>
+    {{ if .TableOfContents }}
+    <section class="card side"><h3>目录</h3>{{ .TableOfContents }}</section>
+    {{ end }}
+  </aside>
+</div>
+{{ end }}

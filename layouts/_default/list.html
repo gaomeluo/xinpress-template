@@ -1,0 +1,20 @@
+{{ define "main" }}
+<div class="layout">
+  <div class="main-col">
+    <div class="card"><h1 class="page-title">{{ .Title }}</h1></div>
+    {{ range (.Paginate .Pages).Pages }}
+    <article class="card post">
+      <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time></div>
+      <div class="excerpt">{{ .Summary }}</div>
+    </article>
+    {{ else }}
+    <div class="card empty">暂无内容。</div>
+    {{ end }}
+    {{ template "_internal/pagination.html" . }}
+  </div>
+  <aside class="side-col">
+    <section class="card side"><h3>站点</h3><p>{{ .Site.Params.description }}</p><a class="side-link" href="/editor/">打开文章后台 →</a></section>
+  </aside>
+</div>
+{{ end }}

@@ -1,0 +1,36 @@
+{{ define "main" }}
+<div class="layout">
+  <div class="main-col">
+    {{ $pages := where .Site.RegularPages "Type" "posts" }}
+    {{ range (.Paginate $pages).Pages }}
+    <article class="card post">
+      <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <div class="meta">
+        <time>{{ .Date.Format "2006-01-02" }}</time>
+        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
+      </div>
+      <div class="excerpt">{{ .Summary }}</div>
+      <a class="more" href="{{ .RelPermalink }}">阅读全文 →</a>
+    </article>
+    {{ else }}
+    <div class="card empty">还没有文章，去 <a href="/editor/">后台</a> 写第一篇吧。</div>
+    {{ end }}
+    {{ template "_internal/pagination.html" . }}
+  </div>
+  <aside class="side-col">
+    <section class="card side">
+      <h3>站点</h3>
+      <p>{{ .Site.Params.description }}</p>
+      <a class="side-link" href="/editor/">打开文章后台 →</a>
+    </section>
+    {{ with .Site.Taxonomies.categories }}
+    <section class="card side">
+      <h3>分类</h3>
+      <ul class="side-list">
+        {{ range $name, $pages := . }}<li><a href="/categories/{{ $name | urlize }}/">{{ $name }}</a><span>{{ $pages.Count }}</span></li>{{ end }}
+      </ul>
+    </section>
+    {{ end }}
+  </aside>
+</div>
+{{ end }}
