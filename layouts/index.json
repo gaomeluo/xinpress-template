@@ -2,6 +2,14 @@
 {"posts":[
 {{- range $i, $p := $posts -}}
 {{- if $i}},{{ end -}}
-{"title":{{ $p.Title | jsonify }},"url":{{ $p.RelPermalink | jsonify }},"summary":{{ ($p.Summary | plainify | replaceRE `\s+` " ") | jsonify }},"content":{{ ($p.Plain | replaceRE `\s+` " " | truncate 2000) | jsonify }},"categories":{{ ($p.Params.categories | default (slice)) | jsonify }},"tags":{{ ($p.Params.tags | default (slice)) | jsonify }},"date":{{ ($p.Date.Format "2006-01-02") | jsonify }}}
+{{- $cats := slice -}}
+{{- range $c := ($p.Params.categories | default (slice)) -}}
+{{- $name := printf "%v" $c -}}
+{{- with $.Site.GetPage (printf "/categories/%s" ($name | urlize)) -}}
+{{- $name = .Title -}}
+{{- end -}}
+{{- $cats = $cats | append $name -}}
+{{- end -}}
+{"title":{{ $p.Title | jsonify }},"url":{{ $p.RelPermalink | jsonify }},"summary":{{ ($p.Summary | plainify | replaceRE `\s+` " ") | jsonify }},"content":{{ ($p.Plain | replaceRE `\s+` " " | truncate 2000) | jsonify }},"categories":{{ $cats | jsonify }},"tags":{{ ($p.Params.tags | default (slice)) | jsonify }},"date":{{ ($p.Date.Format "2006-01-02") | jsonify }}}
 {{- end -}}
 ]}

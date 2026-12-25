@@ -12,19 +12,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
-  <link rel="stylesheet" href="/css/base.css?v=20261225l">
+  <link rel="stylesheet" href="/css/base.css?v=20261226b">
   {{ if $isPreview }}
   <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225l">
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225l">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226b">
   <link rel="stylesheet" href="/css/theme-landing.css?v=20261225l">
   {{ else if not $builtin }}
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225l">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226b">
   <link rel="stylesheet" href="/themes/{{ $theme }}/theme.css?v=20261225l">
   {{ else }}
   <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225l">
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
-  <link rel="stylesheet" href="/css/search.css?v=20261226a">
+  <link rel="stylesheet" href="/css/search.css?v=20261226b">
   {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">

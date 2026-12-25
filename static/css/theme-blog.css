@@ -1,6 +1,6 @@
 /* 个人博客 · 纸感杂志风 */
 body[data-theme=blog],body[data-custom-theme]{
-  --bg:#faf9f7; --surface:#fff; --text:#1c1917; --muted:#78716c;
+  --bg:#faf9f7; --surface:#fff; --text:#1a1a1a; --muted:#78716c;
   --border:#ece7df; --accent:#b45309; --soft:#fff7ec; --radius:14px;
   --shadow:0 6px 30px rgba(60,40,20,.05);
   --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;

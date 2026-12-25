@@ -10,10 +10,14 @@ const api = async (path, opts = {}) => {
   const r = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) {
-    state.status = { ...state.status, loggedIn: false };
-    showGate();
-    toast('登录已过期，请重新登录');
-    throw new Error('登录已过期，请重新登录');
+    // 登录/初始化接口的 401 是账号密码错误，需展示服务端真实原因，不能误报「登录已过期」
+    const isAuthAttempt = /^\/api\/auth\/(login|setup)(?:\?|$)/.test(path);
+    if (!isAuthAttempt) {
+      state.status = { ...state.status, loggedIn: false };
+      showGate();
+      toast('登录已过期，请重新登录');
+    }
+    throw new Error(isAuthAttempt ? (d.error || '用户名或密码错误') : '登录已过期，请重新登录');
   }
   if (r.status === 403 && d.error) { toast(d.error); throw new Error(d.error); }
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
@@ -120,7 +124,7 @@ $('gate-form').addEventListener('submit', async (e) => {
   $('gate-err').hidden = true;
   const init = !state.status.initialized;
   const username = $('g-user').value.trim();
-  const password = $('g-pass').value;
+  const password = $('g-pass').value.trim();
   if (!username) return showGateError('请输入用户名');
   if (!password) return showGateError('请输入密码');
   if (init && password.length < 8) return showGateError('密码至少需要 8 位');
