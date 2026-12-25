@@ -1,0 +1,36 @@
+# 全站基础安全头
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# HTML 页面：短缓存 + 必须重验证，保证后台保存后及时更新
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+/posts/*
+  Cache-Control: public, max-age=0, must-revalidate
+/page/*
+  Cache-Control: public, max-age=0, must-revalidate
+/archives/*
+  Cache-Control: public, max-age=0, must-revalidate
+/categories/*
+  Cache-Control: public, max-age=0, must-revalidate
+/tags/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+# 主站静态资源（带版本号）：长缓存 immutable，避免每次回源 GitHub
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/admin/*.css
+  Cache-Control: public, max-age=31536000, immutable
+/admin/*.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# 单页落地资源（图片 / 字体 / CSS / JS）：一年强缓存，边缘直出
+/lxx/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# RSS / sitemap
+/index.xml
+  Cache-Control: public, max-age=3600

@@ -1,1 +1,40 @@
-(function(a){var c=a(window),b=a("body");a(window).on("scroll",function(){var i=a(window).scrollTop();if(i<100){a(".sticky-header").removeClass("sticky")}else{a(".sticky-header").addClass("sticky")}});(function(){var l=a(".offcanvas-toggle"),j=a(".offcanvas"),k=a(".offcanvas-overlay"),i=a(".mobile-menu-toggle");l.on("click",function(o){o.preventDefault();var n=a(this),m=n.attr("href");b.addClass("offcanvas-open");a(m).addClass("offcanvas-open");k.fadeIn();if(n.parent().hasClass("mobile-menu-toggle")){n.addClass("close")}});a(".offcanvas-close, .offcanvas-overlay").on("click",function(m){m.preventDefault();b.removeClass("offcanvas-open");j.removeClass("offcanvas-open");k.fadeOut();i.find("a").removeClass("close")})})();function e(){var i=a(".offcanvas-menu"),j=i.find(".mobile-sub-menu");j.parent().prepend('<div class="offcanvas-menu-expand"></div>');i.on("click","li a, .offcanvas-menu-expand",function(l){var k=a(this);if(k.attr("href")==="#"||k.hasClass("offcanvas-menu-expand")){l.preventDefault();if(k.siblings("ul:visible").length){k.parent("li").removeClass("active");k.siblings("ul").slideUp();k.parent("li").find("li").removeClass("active");k.parent("li").find("ul:visible").slideUp()}else{k.parent("li").addClass("active");k.closest("li").siblings("li").removeClass("active").find("li").removeClass("active");k.closest("li").siblings("li").find("ul:visible").slideUp();k.siblings("ul").slideDown()}}})}e();a("select").niceSelect();var g=new Swiper(".service-display-slider .swiper-container",{slidesPerView:3,speed:1500,loop:true,spaceBetween:45,pagination:{el:".service-display-dots .swiper-pagination",clickable:true,},breakpoints:{320:{slidesPerView:1,},768:{slidesPerView:2,},1200:{slidesPerView:3,},}});var f=new Swiper(".project-display-slider .swiper-container",{spaceBetween:50,effect:"slide",speed:1500,navigation:{nextEl:".project-display-box .button-next",prevEl:".project-display-box .button-prev",},breakpoints:{0:{slidesPerView:1,},768:{slidesPerView:2,},992:{slidesPerView:2,},1800:{centeredSlides:true,slidesPerView:3,}}});var h=new Swiper(".testimonial-display-slider .swiper-container",{slidesPerView:2,loop:true,navigation:{nextEl:".testimonial-display-box .button-next",prevEl:".testimonial-display-box .button-prev",},breakpoints:{0:{slidesPerView:1,},992:{spaceBetween:80,slidesPerView:2,},1200:{spaceBetween:100,},1400:{spaceBetween:150,},1800:{spaceBetween:175,}}});var d=new Swiper(".company-logo-display-slider .swiper-container",{slidesPerView:4,loop:true,breakpoints:{0:{slidesPerView:1,},480:{slidesPerView:2,spaceBetween:50,},576:{slidesPerView:2,spaceBetween:50,},768:{slidesPerView:3,spaceBetween:50,},992:{slidesPerView:3,spaceBetween:60,},1200:{slidesPerView:4,spaceBetween:85,}}});a(".counter").counterUp({delay:10,time:1000});a(".wave-btn").venobox();a(".projects-wrapper-gallery-content").imagesLoaded(function(){a(".projects-gallery-filter-nav").on("click","button",function(){var j=a(this).attr("data-filter");i.isotope({filter:j});a(this).siblings(".active").removeClass("active");a(this).addClass("active")});var i=a(".projects-wrapper-gallery-content").isotope({itemSelector:".filter-item",percentPosition:true,})});if(a(".progress-line").length){a(".progress-line").appear(function(){var i=a(this);var j=i.data("width");a(i).css("width",j+"%")},{accY:0})}a("body").materialScrollTop();a('a[href="#"]').on("click",(function(i){i.preventDefault?i.preventDefault():i.returnValue=false}))})(jQuery);
+/* 精简版：仅保留单页实际需要的交互，零插件依赖 */
+(function(){
+  var header=document.querySelector('.sticky-header');
+  var scrollTopBtn=document.querySelector('.material-scrolltop');
+  function onScroll(){
+    var y=window.scrollY||document.documentElement.scrollTop;
+    if(header) header.classList.toggle('sticky', y>=100);
+    if(scrollTopBtn) scrollTopBtn.classList.toggle('reveal', y>=300);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  // 移动端 offcanvas 菜单
+  document.querySelectorAll('.offcanvas-toggle').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      var target=btn.getAttribute('href');
+      document.body.classList.add('offcanvas-open');
+      if(target){var el=document.querySelector(target); if(el) el.classList.add('offcanvas-open');}
+      var ov=document.querySelector('.offcanvas-overlay'); if(ov) ov.style.display='block';
+    });
+  });
+  function closeMenu(){
+    document.body.classList.remove('offcanvas-open');
+    document.querySelectorAll('.offcanvas').forEach(function(el){el.classList.remove('offcanvas-open');});
+    var ov=document.querySelector('.offcanvas-overlay'); if(ov) ov.style.display='none';
+  }
+  document.querySelectorAll('.offcanvas-close, .offcanvas-overlay').forEach(function(el){
+    el.addEventListener('click', closeMenu);
+  });
+  // 回到顶部
+  if(scrollTopBtn){
+    scrollTopBtn.addEventListener('click', function(){
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  }
+  // 空锚点拦截
+  document.querySelectorAll('a[href="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){e.preventDefault();});
+  });
+})();
