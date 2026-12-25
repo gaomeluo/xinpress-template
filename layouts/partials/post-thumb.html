@@ -1,0 +1,8 @@
+{{/* 文章缩略图三级回退：用户自定义 thumbnail/cover → 正文第一张图片 → 默认封面 */}}
+{{- $p := .page -}}
+{{- $img := "" -}}
+{{- with $p.Params.thumbnail }}{{ $img = . }}{{ end -}}
+{{- if not $img }}{{ with $p.Params.cover }}{{ $img = . }}{{ end }}{{ end -}}
+{{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` $p.RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
+{{- if not $img }}{{ $img = "/images/default-cover.svg" }}{{ end -}}
+<img src="{{ $img }}" alt="{{ $p.Title }}" loading="lazy">

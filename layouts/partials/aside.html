@@ -1,30 +1,36 @@
 {{- $cfg := .Site.Data.site -}}
-<aside class="blog-side xp-side">
-  <section class="side-card side-author">
-    {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ else }}<div class="avatar-fallback">{{ substr $cfg.blog.author 0 1 }}</div>{{ end }}
-    <h3>{{ $cfg.blog.author }}</h3>
-    <p>{{ $cfg.blog.bio }}</p>
-    <div class="social">{{ range $cfg.blog.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}</div>
+{{- $blog := $cfg.blog -}}
+<aside class="blog-side gml-side" id="secondary" role="complementary">
+  {{/* 博主卡片：与 blog.gaomeluo.com 右侧一致（背景横幅 + 圆形头像 + 主页/GitHub/QQ） */}}
+  <section class="widget gml-widget">
+    <div class="info-header" style="background-image:url({{ $blog.cover | default "/blog/cover.webp" }})">
+      <span class="info-header-img">
+        <a href="/" target="_blank" rel="noopener"><img src="{{ $blog.avatar | default "/blog/avatar.webp" }}" alt="{{ $blog.author }}"></a>
+      </span>
+    </div>
+    <div class="follow-me">
+      {{ range $blog.social }}<a href="{{ .url | safeURL }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}
+    </div>
   </section>
-  <section class="side-card">
-    <h3>分类目录</h3>
-    <ul class="side-list">
-      {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }}</a><span>{{ .Count }}</span></li>{{ end }}
+
+  <section class="widget gml-widget">
+    <h3 class="widget-title">最新文章</h3>
+    <ul class="widget-list">
+      {{ range first 8 (where .Site.RegularPages "Section" "posts") }}<li><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a></li>{{ end }}
     </ul>
   </section>
-  <section class="side-card">
-    <h3>标签</h3>
-    <div class="tag-cloud">{{ range .Site.Taxonomies.tags }}<a href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
+
+  <section class="widget gml-widget">
+    <h3 class="widget-title">标签云</h3>
+    <div class="tag-cloud gml-tag-cloud">
+      {{ range .Site.Taxonomies.tags.Alphabetical }}<a class="{{ if ge .Count 10 }}t-lg{{ else if ge .Count 3 }}t-md{{ else }}t-sm{{ end }}" href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }}</a>{{ end }}
+    </div>
   </section>
-  <section class="side-card">
-    <h3>最近文章</h3>
-    <ul class="side-list side-recent">
-      {{ range first 5 (where .Site.RegularPages "Section" "posts") }}<li><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a></li>{{ end }}
+
+  <section class="widget gml-widget">
+    <h3 class="widget-title">分类目录</h3>
+    <ul class="widget-list">
+      {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }}</a><span class="gml-count">{{ .Count }}</span></li>{{ end }}
     </ul>
-  </section>
-  <section class="side-card side-admin">
-    <b>用新页 XinPress 搭建</b>
-    <p>免数据库、带后台、一键部署的开源静态站。</p>
-    <a href="/admin/" target="_blank" rel="noopener">进入内容后台 →</a>
   </section>
 </aside>

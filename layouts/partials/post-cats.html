@@ -1,0 +1,9 @@
+{{- $cfg := .Site.Data.site -}}
+{{- range .Params.categories -}}
+{{- $slug := printf "%s" . -}}
+{{- $title := $slug -}}
+{{- range $cfg.taxonomies.categories -}}
+{{- if eq (printf "%s" .slug) $slug }}{{ $title = .title }}{{ end -}}
+{{- end -}}
+<span class="tag"><a href="/categories/{{ $slug | urlize }}/" target="_blank" rel="noopener">{{ $title }}</a></span>
+{{- end -}}

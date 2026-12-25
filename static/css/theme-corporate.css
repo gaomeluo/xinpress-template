@@ -55,3 +55,8 @@ body[data-theme=corporate]{--accent:#2563eb;--accent2:#7c3aed}
 .more{font-size:13px;font-weight:600}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero h1{font-size:34px}.features,.posts-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.features,.posts-grid{grid-template-columns:1fr}.hero{padding:48px 0}.article{padding:22px}.article-head h1{font-size:24px}}
+
+/* 企业官网文章卡片缩略图 */
+.post-card .pc-thumb{height:132px;border-radius:9px;overflow:hidden;margin-bottom:14px;background:#f1f5f9}
+.post-card .pc-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.post-card:hover .pc-thumb img{transform:scale(1.04)}

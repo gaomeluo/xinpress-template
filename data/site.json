@@ -89,20 +89,34 @@
       "subtitle": "几分钟完成部署，从此告别服务器维护与数据库备份。",
       "button_text": "进入后台",
       "button_url": "/admin/"
+    },
+    "features_head": {
+      "kicker": "核心能力",
+      "title": "为省心写作而设计",
+      "subtitle": "没有服务器要维护，没有数据库要备份，只有你、浏览器和自己的仓库"
+    },
+    "posts_head": {
+      "kicker": "最新内容",
+      "title": "从博客开始"
     }
   },
   "blog": {
     "author": "新页",
     "bio": "记录技术、折腾与日常，偶尔写点关于 AI、NAS 和独立建站的东西。",
-    "avatar": "",
+    "avatar": "/blog/avatar.webp",
+    "cover": "/blog/cover.webp",
     "social": [
+      {
+        "label": "主页",
+        "url": "/"
+      },
       {
         "label": "GitHub",
         "url": "https://github.com/gaomeluo"
       },
       {
-        "label": "RSS",
-        "url": "/index.xml"
+        "label": "QQ",
+        "url": "tencent://message/?uin=825370356&Site=&Menu=yes"
       }
     ]
   },
@@ -148,11 +162,26 @@
   },
   "taxonomies": {
     "categories": [
-      "yuanma",
-      "随笔",
-      "技术",
-      "生活",
-      "AI"
+      {
+        "slug": "yuanma",
+        "title": "猿码"
+      },
+      {
+        "slug": "sui-bi",
+        "title": "随笔"
+      },
+      {
+        "slug": "ji-shu",
+        "title": "技术"
+      },
+      {
+        "slug": "sheng-huo",
+        "title": "生活"
+      },
+      {
+        "slug": "ai",
+        "title": "AI"
+      }
     ]
   }
 }

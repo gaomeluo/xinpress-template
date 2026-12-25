@@ -24,10 +24,8 @@
     </div>
     {{ if and (eq $pageNum 1) ($posts | len) }}
     {{ with index $posts 0 }}
-    {{- $img := .Params.cover | default "" -}}
-    {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
     <a class="blog-featured" href="{{ .RelPermalink }}">
-      <div class="bf-media">{{ with $img }}<img src="{{ . }}" alt="">{{ else }}<span>✎</span>{{ end }}</div>
+      <div class="bf-media">{{ partial "post-thumb.html" (dict "page" .) }}</div>
       <div class="bf-body">
         <span class="bf-label">最新文章</span>
         <b>{{ .Title }}</b>
@@ -46,15 +44,13 @@
       {{ $list := $posts }}
       {{ if eq $pageNum 1 }}{{ $list = after 1 $posts }}{{ end }}
       {{ range $list }}
-      {{- $img := .Params.cover | default "" -}}
-      {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
       {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
       <article class="post-item">
         <a class="post-thumb" href="{{ .RelPermalink }}" aria-hidden="true">
-          {{ with $img }}<img src="{{ . }}" alt="">{{ else }}<span>✎</span>{{ end }}
+          {{ partial "post-thumb.html" (dict "page" .) }}
         </a>
         <div class="post-info">
-          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}</div>
+          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ partial "post-cats.html" . }}</div>
           <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
           <p class="excerpt">{{ $sum | truncate 120 }}</p>
           <a class="more" href="{{ .RelPermalink }}">阅读全文 <span>→</span></a>
@@ -71,27 +67,5 @@
     {{ end }}
   </div>
 
-  <aside class="blog-side">
-    <section class="side-card side-author">
-      {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ else }}<div class="avatar-fallback">{{ substr $cfg.blog.author 0 1 }}</div>{{ end }}
-      <h3>{{ $cfg.blog.author }}</h3>
-      <p>{{ $cfg.blog.bio }}</p>
-      <div class="social">{{ range $cfg.blog.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}</div>
-    </section>
-    <section class="side-card">
-      <h3>分类目录</h3>
-      <ul class="side-list">
-        {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a><span>{{ .Count }}</span></li>{{ end }}
-      </ul>
-    </section>
-    <section class="side-card">
-      <h3>标签</h3>
-      <div class="tag-cloud">{{ range .Site.Taxonomies.tags }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
-    </section>
-    <section class="side-card side-admin">
-      <b>用新页 XinPress 搭建</b>
-      <p>免数据库、带后台、一键部署的开源静态站。</p>
-      <a href="/admin/">进入内容后台 →</a>
-    </section>
-  </aside>
+  {{ partial "aside.html" . }}
 </div>

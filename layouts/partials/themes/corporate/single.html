@@ -7,7 +7,7 @@
     </nav>
     <article class="article corp-article">
       <div class="article-head">
-        <span class="kicker">{{ with index .Params.categories 0 }}{{ . }}{{ else }}正文{{ end }}</span>
+        <span class="kicker">{{ with index .Params.categories 0 }}{{ with $.Site.GetPage (printf "/categories/%s" (. | urlize)) }}{{ .Title }}{{ else }}{{ . }}{{ end }}{{ else }}正文{{ end }}</span>
         <h1>{{ .Title }}</h1>
         <div class="meta">
           <time>{{ .Date.Format "2006-01-02" }}</time>

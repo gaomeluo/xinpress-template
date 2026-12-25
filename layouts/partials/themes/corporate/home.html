@@ -29,14 +29,14 @@
 </div></section>
 
 <section class="section"><div class="container">
-  <div class="sec-head"><span class="kicker">核心能力</span><h2>为省心写作而设计</h2><p>没有服务器要维护，没有数据库要备份，只有你、浏览器和自己的仓库</p></div>
+  <div class="sec-head"><span class="kicker">{{ $c.features_head.kicker | default "核心能力" }}</span><h2>{{ $c.features_head.title | default "为省心写作而设计" }}</h2>{{ with $c.features_head.subtitle }}<p>{{ . }}</p>{{ end }}</div>
   <div class="features">
     {{ range $c.features }}<div class="feat"><div class="ico">{{ .icon }}</div><h3>{{ .title }}</h3><p>{{ .desc }}</p></div>{{ end }}
   </div>
 </div></section>
 
 <section class="section alt"><div class="container">
-  <div class="sec-head"><span class="kicker">最新内容</span><h2>从博客开始</h2></div>
+  <div class="sec-head"><span class="kicker">{{ $c.posts_head.kicker | default "最新内容" }}</span><h2>{{ $c.posts_head.title | default "从博客开始" }}</h2></div>
   <div class="posts-grid">
     {{ range first 6 (where .Site.RegularPages "Section" "posts") }}
     <a class="post-card" href="{{ .RelPermalink }}">

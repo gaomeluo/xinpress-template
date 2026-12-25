@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf7ee"/><stop offset="1" stop-color="#f6e4c8"/></linearGradient>
+    <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="150" fill="#fde68a" opacity=".45"/>
+  <circle cx="140" cy="430" r="175" fill="#fcd34d" opacity=".28"/>
+  <g opacity=".14" stroke="#b45309" stroke-width="2" fill="none">
+    <rect x="470" y="230" width="230" height="160" rx="14"/>
+    <path d="M495 268h180M495 296h135M495 324h160M495 352h110"/>
+  </g>
+  <circle cx="215" cy="220" r="66" fill="url(#orb)" opacity=".92"/>
+  <path d="M180 250c8-34 30-56 54-56s38 18 40 44c-14-10-26-12-40-8-15 4-28 12-54 20z" fill="#fff7ed" opacity=".9"/>
+  <text x="215" y="234" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="42" font-weight="700" fill="#78350f" text-anchor="middle">新页</text>
+  <text x="215" y="330" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="17" font-weight="600" fill="#92400e" text-anchor="middle" letter-spacing="3">XINPRESS</text>
+</svg>

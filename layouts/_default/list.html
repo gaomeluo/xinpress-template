@@ -26,15 +26,13 @@
     <div class="blog-list-head"><h2>{{ if eq .Kind "term" }}{{ .Data.Singular | title }}：{{ end }}{{ .Title }}</h2><span>共 {{ $total }} 篇</span></div>
     <div class="blog-list">
       {{ range $pager.Pages }}
-      {{- $img := .Params.cover | default "" -}}
-      {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
       {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
       <article class="post-item">
         <a class="post-thumb" href="{{ .RelPermalink }}" target="_blank" rel="noopener" aria-hidden="true">
-          {{ with $img }}<img src="{{ . }}" alt="" loading="lazy">{{ else }}<span>✎</span>{{ end }}
+          {{ partial "post-thumb.html" (dict "page" .) }}
         </a>
         <div class="post-info">
-          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}</div>
+          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ partial "post-cats.html" . }}</div>
           <h2 class="post-title"><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a></h2>
           <p class="excerpt">{{ $sum | truncate 120 }}</p>
           <a class="more" href="{{ .RelPermalink }}" target="_blank" rel="noopener">阅读全文 <span>→</span></a>
