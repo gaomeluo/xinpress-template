@@ -1,4 +1,5 @@
-// 批量读取文章/页面列表：一次请求返回全部元数据，避免前端并发几十次请求失败导致列表空白
+// 批量读取文章/页面列表：按批读取并合并，避免 Cloudflare 单请求 subrequest 上限（50）
+// 前端传 ?offset=0&limit=40，直到 hasMore=false；无参数时默认读取首批。
 import { isAuthed, json, unauthorized } from '../_lib/auth.js';
 import { getFile, listTree, ghConfig } from '../_lib/github.js';
 
@@ -33,19 +34,17 @@ async function mapLimit(items, limit, fn) {
 
 export async function onRequest({ request, env }) {
   if (!(await isAuthed(request, env))) return unauthorized();
-  const kv = env.XINPRESS_KV;
-  const ck = postsCacheKey(env);
-  if (kv) {
-    try {
-      const cached = await kv.get(ck);
-      if (cached) return json({ ...JSON.parse(cached), cached: true });
-    } catch (_) {}
-  }
+  const url = new URL(request.url);
+  const offset = Math.max(0, parseInt(url.searchParams.get('offset') || '0', 10) || 0);
+  const limit = Math.min(40, Math.max(1, parseInt(url.searchParams.get('limit') || '40', 10) || 40));
+
   const tree = await listTree(env);
   if (!tree.ok) return json({ error: '读取仓库失败', detail: tree.data }, tree.status || 502);
-  const files = (tree.data.tree || []).filter((t) =>
-    t.type === 'blob' && /^content\/(posts|pages)\/[^/]+\.md$/.test(t.path));
-  const rows = await mapLimit(files, 6, async (f) => {
+  const all = (tree.data.tree || [])
+    .filter((t) => t.type === 'blob' && /^content\/(posts|pages)\/[^/]+\.md$/.test(t.path))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  const batch = all.slice(offset, offset + limit);
+  const rows = await mapLimit(batch, 6, async (f) => {
     const r = await getFile(env, f.path);
     if (!r.ok) return null;
     const content = r.data.content
@@ -66,11 +65,13 @@ export async function onRequest({ request, env }) {
     };
   });
   const ok = rows.filter(Boolean).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const payload = {
+  return json({
     posts: ok.filter((x) => x.path.startsWith('content/posts/')),
     pages: ok.filter((x) => x.path.startsWith('content/pages/')),
-    failed: files.length - ok.length
-  };
-  if (kv) { try { await kv.put(ck, JSON.stringify(payload), { expirationTtl: 120 }); } catch (_) {} }
-  return json(payload);
+    failed: batch.length - ok.length,
+    total: all.length,
+    offset,
+    limit,
+    hasMore: offset + limit < all.length
+  });
 }
