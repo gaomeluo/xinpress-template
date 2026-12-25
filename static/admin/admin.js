@@ -48,8 +48,8 @@ $('g-eye').addEventListener('click', () => {
   $('g-eye').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
 });
 $('g-fill').addEventListener('click', () => {
-  $('g-user').value = 'admin';
-  $('g-pass').value = 'XinPress@2026';
+  $('g-user').value = 'demo@example.com';
+  $('g-pass').value = 'Demo@2026';
   $('gate-err').hidden = true;
   $('g-user').focus();
 });

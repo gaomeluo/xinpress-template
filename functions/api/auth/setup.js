@@ -6,7 +6,7 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch (_) { return json({ error: '请求格式错误' }, 400); }
   const username = (body.username || '').trim();
   const password = body.password || '';
-  if (!/^[a-zA-Z0-9_.-]{3,32}$/.test(username)) return json({ error: '用户名需 3-32 位字母/数字/下划线' }, 400);
+  if (!/^[a-zA-Z0-9_.@+-]{3,64}$/.test(username)) return json({ error: '用户名需 3-64 位字母/数字/邮箱' }, 400);
   if (password.length < 8) return json({ error: '密码至少 8 位' }, 400);
   await createAdmin(env, username, password);
   const token = await signSession(env, username);

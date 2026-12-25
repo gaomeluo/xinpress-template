@@ -1,20 +1,83 @@
 {{ define "main" }}
-<div class="container list-wrap">
-  <h1 class="page-title">{{ .Title }}</h1>
-  <div class="post-list">
-    {{ range .Paginator.Pages }}
-    <article class="post-item">
-      <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>
-        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
-        {{ range .Params.tags }}<span class="tag muted">{{ . }}</span>{{ end }}
-      </div>
-      {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="">{{ end }}
-      <p class="excerpt">{{ .Summary | plainify | truncate 140 }}</p>
-      <a class="more" href="{{ .RelPermalink }}">阅读全文 →</a>
-    </article>
-    {{ else }}<p class="muted">暂无内容。</p>{{ end }}
+{{- $cfg := .Site.Data.site -}}
+{{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
+{{- $all := where .Site.RegularPages "Section" "posts" -}}
+{{- $total := $all | len -}}
+{{- $pager := .Paginate $all 12 -}}
+
+{{ if eq $theme "blog" }}
+<div class="container blog-layout list-page">
+  <div class="blog-main">
+    <div class="blog-list-head"><h2>{{ .Title }}</h2><span>共 {{ $total }} 篇</span></div>
+    <div class="blog-list">
+      {{ range $pager.Pages }}
+      {{- $img := .Params.cover | default "" -}}
+      {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
+      {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+      <article class="post-item">
+        <a class="post-thumb" href="{{ .RelPermalink }}" aria-hidden="true">
+          {{ with $img }}<img src="{{ . }}" alt="">{{ else }}<span>✎</span>{{ end }}
+        </a>
+        <div class="post-info">
+          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}</div>
+          <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          <p class="excerpt">{{ $sum | truncate 120 }}</p>
+          <a class="more" href="{{ .RelPermalink }}">阅读全文 <span>→</span></a>
+        </div>
+      </article>
+      {{ else }}<p class="muted">暂无内容。</p>{{ end }}
+    </div>
+    {{ if gt $pager.TotalPages 1 }}
+    <div class="pagination">
+      {{ with $pager.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}
+      <span class="current">{{ $pager.PageNumber }} / {{ $pager.TotalPages }}</span>
+      {{ with $pager.Next }}<a href="{{ .URL }}">下一页 →</a>{{ end }}
+    </div>
+    {{ end }}
   </div>
-  {{ template "_internal/pagination.html" . }}
+  <aside class="blog-side">
+    <section class="side-card side-author">
+      {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ else }}<div class="avatar-fallback">{{ substr $cfg.blog.author 0 1 }}</div>{{ end }}
+      <h3>{{ $cfg.blog.author }}</h3>
+      <p>{{ $cfg.blog.bio }}</p>
+      <div class="social">{{ range $cfg.blog.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}</div>
+    </section>
+    <section class="side-card">
+      <h3>分类目录</h3>
+      <ul class="side-list">
+        {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a><span>{{ .Count }}</span></li>{{ end }}
+      </ul>
+    </section>
+    <section class="side-card">
+      <h3>标签</h3>
+      <div class="tag-cloud">{{ range .Site.Taxonomies.tags }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
+    </section>
+    <section class="side-card side-admin">
+      <b>用新页 XinPress 搭建</b>
+      <p>免数据库、带后台、一键部署的开源静态站。</p>
+      <a href="/admin/">进入内容后台 →</a>
+    </section>
+  </aside>
 </div>
+{{ else }}
+<div class="container list-wrap">
+  <div class="sec-head"><span class="kicker">{{ .Title }}</span><h2>所有内容</h2><p>共 {{ $total }} 篇文章，均可直接在后台编辑</p></div>
+  <div class="posts-grid">
+    {{ range $pager.Pages }}
+    <a class="post-card" href="{{ .RelPermalink }}">
+      <h3>{{ .Title }}</h3>
+      <p>{{ .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | truncate 90 }}</p>
+      <span class="post-date">{{ .Date.Format "2006-01-02" }}</span>
+    </a>
+    {{ else }}<p class="muted">暂无内容，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
+  </div>
+  {{ if gt $pager.TotalPages 1 }}
+  <div class="pagination">
+    {{ with $pager.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}
+    <span class="current">{{ $pager.PageNumber }} / {{ $pager.TotalPages }}</span>
+    {{ with $pager.Next }}<a href="{{ .URL }}">下一页 →</a>{{ end }}
+  </div>
+  {{ end }}
+</div>
+{{ end }}
 {{ end }}

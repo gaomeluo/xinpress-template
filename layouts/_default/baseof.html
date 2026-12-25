@@ -8,13 +8,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
-  <link rel="stylesheet" href="/css/base.css?v=20261225c">
+  <link rel="stylesheet" href="/css/base.css?v=20261225e">
   {{ if $isPreview }}
-  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225c">
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225c">
-  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225c">
+  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225e">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225e">
+  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225e">
   {{ else }}
-  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225c">
+  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225e">
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
@@ -25,5 +25,32 @@
     {{ block "main" . }}{{ end }}
   </main>
   {{ if not $isPreview }}{{ partial (printf "themes/%s/footer.html" $theme) . }}{{ end }}
+  {{ if not $isPreview }}
+  <script>
+  (function(){
+    if (location.hostname !== 'web.inurl.link') return;
+    var items = [
+      {t:'corporate', label:'企业官网', href:'/preview/?theme=corporate'},
+      {t:'blog', label:'个人博客', href:'/preview/?theme=blog'},
+      {t:'landing', label:'单页落地', href:'/lxx/'}
+    ];
+    var cur = document.body.getAttribute('data-theme') || 'corporate';
+    var box = document.createElement('span');
+    box.className = 'demo-theme-nav';
+    var html = '<span class="demo-theme-label">模板预览</span>';
+    items.forEach(function(it){
+      html += '<a href="'+it.href+'"'+(it.t===cur?' class="on"':'')+'>'+it.label+'</a>';
+    });
+    box.innerHTML = html;
+    var nav = document.querySelector('.nav-links');
+    if (nav) {
+      nav.appendChild(box);
+    } else {
+      box.classList.add('floating');
+      document.body.appendChild(box);
+    }
+  })();
+  </script>
+  {{ end }}
 </body>
 </html>
