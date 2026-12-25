@@ -1,20 +1,20 @@
 {{ define "main" }}
-<div class="layout">
-  <div class="main-col">
-    <div class="card"><h1 class="page-title">{{ .Title }}</h1></div>
-    {{ range (.Paginate .Pages).Pages }}
-    <article class="card post">
+<div class="container list-wrap">
+  <h1 class="page-title">{{ .Title }}</h1>
+  <div class="post-list">
+    {{ range .Paginator.Pages }}
+    <article class="post-item">
       <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time></div>
-      <div class="excerpt">{{ .Summary }}</div>
+      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>
+        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
+        {{ range .Params.tags }}<span class="tag muted">{{ . }}</span>{{ end }}
+      </div>
+      {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="">{{ end }}
+      <p class="excerpt">{{ .Summary | plainify | truncate 140 }}</p>
+      <a class="more" href="{{ .RelPermalink }}">阅读全文 →</a>
     </article>
-    {{ else }}
-    <div class="card empty">暂无内容。</div>
-    {{ end }}
-    {{ template "_internal/pagination.html" . }}
+    {{ else }}<p class="muted">暂无内容。</p>{{ end }}
   </div>
-  <aside class="side-col">
-    <section class="card side"><h3>站点</h3><p>{{ .Site.Params.description }}</p><a class="side-link" href="/editor/">打开文章后台 →</a></section>
-  </aside>
+  {{ template "_internal/pagination.html" . }}
 </div>
 {{ end }}

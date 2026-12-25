@@ -1,19 +1,16 @@
-# 免数据库静态站模板 · Hugo 配置
-# 部署到 Cloudflare Pages 时只需改 baseURL 和 title 两处（或干脆不改）
-
 baseURL = "https://example.pages.dev/"
 languageCode = "zh-CN"
-title = "我的博客"
+title = "新页 XinPress"
 defaultContentLanguage = "zh"
-summaryLength = 80
+summaryLength = 100
+enableRobotsTXT = true
 
 [params]
-  description = "一个免数据库、带后台编辑的静态站"
-  # 后台默认打开的 GitHub 仓库（owner/repo）。留空则首次在 /editor 里填写并记住
-  defaultRepo = ""
+  description = "新页 XinPress · 免数据库、带后台编辑的静态站"
 
 [permalinks]
   posts = "/archives/:slug/"
+  pages = "/:slug/"
 
 [taxonomies]
   category = "categories"
@@ -23,7 +20,7 @@ summaryLength = 80
   pagerSize = 12
 
 [outputs]
-  home = ["HTML", "RSS", "JSON"]
+  home = ["HTML", "RSS"]
   section = ["HTML", "RSS"]
   taxonomy = ["HTML", "RSS"]
   term = ["HTML", "RSS"]
@@ -35,9 +32,3 @@ summaryLength = 80
     noClasses = false
     guessSyntax = true
     style = "github"
-
-[menus]
-  [[menus.main]]
-    name = "首页"
-    url = "/"
-    weight = 1

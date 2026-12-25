@@ -1,0 +1,31 @@
+body[data-theme=blog]{--bg:#fafafa;--accent:#0f766e;--soft:#f0fdfa}
+body[data-theme=blog] .btn-primary{background:#0f766e}
+body[data-theme=blog] .btn-primary:hover{background:#115e59}
+body[data-theme=blog] .kicker{color:#0f766e}
+.blog-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;padding:32px 24px 64px;align-items:start}
+.post-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px 28px;margin-bottom:18px}
+.post-title{margin:0;font-size:22px;line-height:1.4}
+.post-title a{color:var(--text)}
+.post-title a:hover{color:var(--accent);text-decoration:none}
+.post-item .cover{width:100%;max-height:360px;object-fit:cover;border-radius:8px;margin:14px 0}
+.excerpt{color:var(--muted);font-size:14px;margin:12px 0}
+.more{font-size:13px;font-weight:600;color:var(--accent)}
+.blog-side{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px}
+.side-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.side-card h3{margin:0 0 10px;font-size:15px}
+.side-card p{margin:0;color:var(--muted);font-size:13px}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:12px}
+.avatar-sm{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.social{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+.social a{font-size:13px;font-weight:600}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list li{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--border)}
+.side-list li:last-child{border:0}
+.side-list span{color:var(--muted)}
+.article-wrap,.list-wrap{padding:36px 24px 64px;max-width:860px}
+.article{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:34px 40px}
+.article-head h1{font-size:30px;margin:0 0 8px;line-height:1.35}
+.article .cover{width:100%;border-radius:10px;margin:16px 0}
+.article-foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);font-size:13px}
+.page-title{font-size:26px;margin:0 0 24px}
+@media(max-width:860px){.blog-layout{grid-template-columns:1fr}.blog-side{position:static}.article{padding:22px}.article-head h1{font-size:24px}}

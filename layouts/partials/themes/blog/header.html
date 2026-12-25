@@ -1,0 +1,11 @@
+{{- $cfg := .Site.Data.site -}}
+<header class="site-header">
+  <div class="container nav">
+    <a class="logo" href="/">{{ with $cfg.blog.avatar }}<img class="avatar-sm" src="{{ . }}" alt="">{{ end }}<span>{{ $cfg.blog.author }} 的博客</span></a>
+    <nav class="nav-links">
+      {{ range $cfg.nav }}<a href="{{ .url }}">{{ .label }}</a>{{ end }}
+      <a class="btn btn-sm" href="/admin/">写文章</a>
+    </nav>
+    <button class="nav-toggle" aria-label="菜单" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+  </div>
+</header>

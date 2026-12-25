@@ -1,0 +1,54 @@
+{{- $c := .Site.Data.site.corporate -}}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">{{ $c.hero.eyebrow }}</span>
+      <h1>{{ $c.hero.title }}</h1>
+      <p class="lead">{{ $c.hero.subtitle }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ $c.hero.primary_url }}">{{ $c.hero.primary_text }}</a>
+        <a class="btn btn-outline" href="{{ $c.hero.secondary_url }}">{{ $c.hero.secondary_text }}</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      {{ with $c.hero.image }}<img src="{{ . }}" alt="">{{ else }}
+      <div class="art-window">
+        <div class="art-bar"><i></i><i></i><i></i><span>admin · 内容管理</span></div>
+        <div class="art-body">
+          <div class="art-side"><b>✎ 新页</b><span class="on">仪表盘</span><span>文章</span><span>页面</span><span>媒体库</span><span>外观</span><span>设置</span></div>
+          <div class="art-main"><b>所有文章</b><div class="art-row wide"></div><div class="art-row"></div><div class="art-row wide"></div><div class="art-row"></div></div>
+        </div>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</section>
+
+<section class="stats-band"><div class="container stats">
+  {{ range $c.stats }}<div class="stat"><div class="num">{{ .num }}</div><div class="label">{{ .label }}</div></div>{{ end }}
+</div></section>
+
+<section class="section"><div class="container">
+  <div class="sec-head"><span class="kicker">核心能力</span><h2>为省心写作而设计</h2><p>没有服务器要维护，没有数据库要备份，只有你、浏览器和自己的仓库</p></div>
+  <div class="features">
+    {{ range $c.features }}<div class="feat"><div class="ico">{{ .icon }}</div><h3>{{ .title }}</h3><p>{{ .desc }}</p></div>{{ end }}
+  </div>
+</div></section>
+
+<section class="section alt"><div class="container">
+  <div class="sec-head"><span class="kicker">最新内容</span><h2>从博客开始</h2></div>
+  <div class="posts-grid">
+    {{ range first 6 .Site.RegularPages }}
+    <a class="post-card" href="{{ .RelPermalink }}">
+      <h3>{{ .Title }}</h3>
+      <p>{{ .Summary | plainify | truncate 90 }}</p>
+      <span class="post-date">{{ .Date.Format "2006-01-02" }}</span>
+    </a>
+    {{ else }}<p class="muted">还没有文章，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
+  </div>
+</div></section>
+
+<section class="cta"><div class="container">
+  <h2>{{ $c.cta.title }}</h2><p>{{ $c.cta.subtitle }}</p>
+  <a class="btn btn-primary" href="{{ $c.cta.button_url }}">{{ $c.cta.button_text }}</a>
+</div></section>

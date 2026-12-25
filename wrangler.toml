@@ -1,0 +1,7 @@
+name = "xinpress"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[kv_namespaces]]
+binding = "XINPRESS_KV"
+id = "4cf30077bcdd4071b890d3dccd3a5082"

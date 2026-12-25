@@ -1,0 +1,148 @@
+{
+  "theme": "corporate",
+  "site": {
+    "name": "新页 XinPress",
+    "tagline": "免数据库 · 带后台 · 一键部署",
+    "description": "把 GitHub 变成博客后台，Cloudflare 一键部署，免数据库、免服务器、免费开源。",
+    "logo": "",
+    "favicon": "",
+    "icp": "",
+    "footer": "© 2026 新页 XinPress · 开源免费"
+  },
+  "nav": [
+    {
+      "label": "首页",
+      "url": "/"
+    },
+    {
+      "label": "文章",
+      "url": "/posts/"
+    },
+    {
+      "label": "关于",
+      "url": "/about/"
+    }
+  ],
+  "corporate": {
+    "hero": {
+      "eyebrow": "XINPRESS · 新一代静态站",
+      "title": "把内容掌控权，交还给你自己",
+      "subtitle": "零数据库、零服务器、零月费。文章存在你自己的 GitHub 仓库，浏览器里像 WordPress 一样写作，保存即自动发布。",
+      "primary_text": "开始写作",
+      "primary_url": "/admin/",
+      "secondary_text": "查看文章",
+      "secondary_url": "/posts/",
+      "image": ""
+    },
+    "stats": [
+      {
+        "num": "0",
+        "label": "数据库 / 服务器"
+      },
+      {
+        "num": "¥0",
+        "label": "软件与托管费用"
+      },
+      {
+        "num": "1 分钟",
+        "label": "保存后自动上线"
+      },
+      {
+        "num": "100%",
+        "label": "数据留在你的仓库"
+      }
+    ],
+    "features": [
+      {
+        "icon": "⚡",
+        "title": "一键云部署",
+        "desc": "点一下 Deploy 按钮，自动 fork 模板并创建 Cloudflare Pages，全程不用敲命令。"
+      },
+      {
+        "icon": "🔒",
+        "title": "数据完全自有",
+        "desc": "文章是仓库里的 Markdown 文件，不经过任何第三方平台，git clone 即全量备份。"
+      },
+      {
+        "icon": "✎",
+        "title": "真正的 CMS 后台",
+        "desc": "仿 WordPress 的文章、页面、媒体库、分类标签、主题切换，开箱即用。"
+      },
+      {
+        "icon": "🔑",
+        "title": "账号密码登录",
+        "desc": "管理员账号密码登录，服务端托管仓库凭证，访客与作者都无需接触令牌。"
+      },
+      {
+        "icon": "🎨",
+        "title": "多主题一键切换",
+        "desc": "企业官网、个人博客、单页落地，后台点一下即可切换，全站自适应。"
+      },
+      {
+        "icon": "📥",
+        "title": "老站一键迁移",
+        "desc": "输入旧站网址，自动抓取内容并保留原有链接，换站不掉流量、不改网址。"
+      }
+    ],
+    "cta": {
+      "title": "准备好拥有自己的站点了吗？",
+      "subtitle": "几分钟完成部署，从此告别服务器维护与数据库备份。",
+      "button_text": "进入后台",
+      "button_url": "/admin/"
+    }
+  },
+  "blog": {
+    "author": "李小新",
+    "bio": "记录技术、折腾与日常，偶尔写点关于 AI、NAS 和独立建站的东西。",
+    "avatar": "",
+    "social": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/gaomeluo"
+      },
+      {
+        "label": "RSS",
+        "url": "/index.xml"
+      }
+    ]
+  },
+  "landing": {
+    "hero": {
+      "greeting": "大家好！",
+      "name_prefix": "我是",
+      "name": "李小新",
+      "intro": "一名热爱折腾的独立开发者，专注 AI、NAS 与轻量建站。",
+      "avatar": "",
+      "button_text": "联系我",
+      "button_url": "#contact"
+    },
+    "about": {
+      "title": "关于我",
+      "body": "从一个写博客的人，到做工具给更多人用。相信简单的东西更有生命力，也相信每个人都应该拥有属于自己的网络角落。",
+      "image": ""
+    },
+    "timeline": [
+      {
+        "era": "高中时代",
+        "desc": "第一次接触电脑，对着命令行敲出第一行 Hello World。"
+      },
+      {
+        "era": "大学时代",
+        "desc": "学会了建站、写后端，也认识了后来一直陪着走的朋友。"
+      },
+      {
+        "era": "社会时代",
+        "desc": "把兴趣变成职业，做过运维、开发，也带过团队。"
+      },
+      {
+        "era": "创业时代",
+        "desc": "开始做自己的产品，把踩过的坑变成别人脚下的路。"
+      }
+    ],
+    "contact": {
+      "title": "保持联系",
+      "email": "hello@example.com",
+      "note": "欢迎交流 AI、建站与一切有趣的想法。"
+    }
+  }
+}

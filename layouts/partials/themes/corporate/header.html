@@ -1,0 +1,11 @@
+{{- $cfg := .Site.Data.site -}}
+<header class="site-header">
+  <div class="container nav">
+    <a class="logo" href="/">{{ with $cfg.site.logo }}<img src="{{ . }}" alt="">{{ end }}<span>{{ $cfg.site.name }}</span></a>
+    <nav class="nav-links">
+      {{ range $cfg.nav }}<a href="{{ .url }}">{{ .label }}</a>{{ end }}
+      <a class="btn btn-primary btn-sm" href="/admin/">后台管理</a>
+    </nav>
+    <button class="nav-toggle" aria-label="菜单" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+  </div>
+</header>

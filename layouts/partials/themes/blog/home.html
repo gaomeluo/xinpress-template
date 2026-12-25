@@ -1,0 +1,32 @@
+{{- $cfg := .Site.Data.site -}}
+<div class="container blog-layout">
+  <div class="blog-main">
+    {{ range .Paginator.Pages }}
+    <article class="post-item">
+      <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>
+        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
+        {{ range .Params.tags }}<span class="tag muted">{{ . }}</span>{{ end }}
+      </div>
+      {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="">{{ end }}
+      <p class="excerpt">{{ .Summary | plainify | truncate 140 }}</p>
+      <a class="more" href="{{ .RelPermalink }}">阅读全文 →</a>
+    </article>
+    {{ else }}<p class="muted">还没有文章，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
+    {{ template "_internal/pagination.html" . }}
+  </div>
+  <aside class="blog-side">
+    <section class="side-card">
+      {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ end }}
+      <h3>{{ $cfg.blog.author }}</h3>
+      <p>{{ $cfg.blog.bio }}</p>
+      <div class="social">{{ range $cfg.blog.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}</div>
+    </section>
+    <section class="side-card">
+      <h3>分类</h3>
+      <ul class="side-list">
+        {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a><span>{{ .Count }}</span></li>{{ end }}
+      </ul>
+    </section>
+  </aside>
+</div>
