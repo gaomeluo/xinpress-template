@@ -28,7 +28,7 @@
   {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
-  {{ with (or $cfg.analytics $cfg.site.analytics) }}<script async src="https://inurl.link/track.js" data-site="{{ . }}"></script>{{ end }}
+  {{ with $cfg.site.analytics }}<script async src="https://inurl.link/track.js" data-site="{{ . }}"></script>{{ end }}
 </head>
 <body data-theme="{{ $theme }}"{{ if not $builtin }} data-custom-theme="1"{{ end }}{{ if $isPreview }} data-preview="1"{{ end }}>
   {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $baseTheme) . }}{{ end }}
@@ -56,7 +56,7 @@
     if (location.hostname !== 'web.inurl.link') return;
     var items = [
       {t:'corporate', label:'企业官网', href:'/preview/?theme=corporate'},
-      {t:'blog', label:'个人博客', href:'https://blog.gaomeluo.com/'},
+      {t:'blog', label:'个人博客', href:'/preview/?theme=blog'},
       {t:'landing', label:'单页落地', href:'/lxx/'}
     ];
     var cur = document.body.getAttribute('data-theme') || 'corporate';
