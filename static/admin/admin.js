@@ -749,11 +749,11 @@ async function viewThemes() {
     <p class="muted">点击卡片切换，全站自适应；保存后约 1 分钟重建生效。主题内容可在「站点设置」里替换图文。</p>
     <div class="theme-grid">
       ${BUILTIN_THEMES.map((t) => `<div class="theme-card theme-${t.id} ${cur === t.id ? 'active' : ''}" data-t="${t.id}">
-        <div class="theme-thumb" style="padding:0;height:150px"><img src="/admin/thumbs/${t.id}.webp?v=20261225j" alt="${t.name}缩略图" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block"></div>
+        <div class="theme-thumb" style="padding:0;height:150px"><img src="/admin/thumbs/${t.id}.webp?v=20261225j" alt="${t.name}缩略图" style="width:100%;height:100%;object-fit:cover;object-position:top center;display:block"></div>
         <div class="theme-info"><b>${t.name} ${cur === t.id ? '✓ 当前' : ''}</b><span>${t.desc}</span></div>
       </div>`).join('')}
       ${custom.map((t) => `<div class="theme-card theme-custom ${cur === t.id ? 'active' : ''}" data-t="${esc(t.id)}">
-        <div class="theme-thumb" style="padding:0;height:150px"><img src="${(t.files || []).some((f) => /^preview\./.test(f)) ? '/themes/' + esc(t.id) + '/' + (t.files || []).find((f) => /^preview\./.test(f)) : '/admin/thumbs/blog.webp?v=20261225j'}" alt="${esc(t.name)}缩略图" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top center"></div>
+        <div class="theme-thumb" style="padding:0;height:150px"><img src="${(t.files || []).some((f) => /^preview\./.test(f)) ? '/themes/' + esc(t.id) + '/' + (t.files || []).find((f) => /^preview\./.test(f)) : '/admin/thumbs/blog.webp?v=20261225j'}" alt="${esc(t.name)}缩略图" style="width:100%;height:100%;object-fit:cover;object-position:top center"></div>
         <div class="theme-info"><b>${esc(t.name)} ${cur === t.id ? '✓ 当前' : ''}</b><span>${esc(t.desc || '自定义主题')} · v${esc(t.version || '1.0')}</span>
           <div class="row-actions" style="margin-top:8px">
             <button class="btn btn-sm" onclick="event.stopPropagation();window.__editCss('${esc(t.id)}')">编辑 CSS</button>
