@@ -44,9 +44,20 @@ export async function getAdmin(env) {
   } catch (_) { return null; }
 }
 
+// 全角字符（！～）与全角空格归一化为半角，兼容中文输入法下键入的字母/数字/符号
+export function normalizeInput(s) {
+  return String(s == null ? '' : s)
+    .replace(/[\uFF01-\uFF5E]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/\u3000/g, ' ')
+    .trim();
+}
+
 export async function verifyPassword(admin, password) {
-  const h = await hashPassword(password, admin.salt);
-  return h === admin.hash;
+  if (!password) return false;
+  if ((await hashPassword(password, admin.salt)) === admin.hash) return true;
+  const norm = normalizeInput(password);
+  if (norm !== password && (await hashPassword(norm, admin.salt)) === admin.hash) return true;
+  return false;
 }
 
 async function getSecret(env) {
