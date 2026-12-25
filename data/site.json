@@ -227,9 +227,5 @@
         "title": "AI"
       }
     ]
-  },
-  "imageHost": {
-    "enabled": false,
-    "url": ""
   }
 }
