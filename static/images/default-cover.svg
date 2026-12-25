@@ -1,17 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="新页 XinPress 默认封面">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf7ee"/><stop offset="1" stop-color="#f6e4c8"/></linearGradient>
-    <linearGradient id="orb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="0.52" stop-color="#3b5bdb"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.22" r="0.62">
+      <stop offset="0" stop-color="#a5b4fc" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#a5b4fc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e0e7ff"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.2" fill="#ffffff" opacity="0.14"/>
+    </pattern>
   </defs>
+
   <rect width="800" height="500" fill="url(#bg)"/>
-  <circle cx="660" cy="110" r="150" fill="#fde68a" opacity=".45"/>
-  <circle cx="140" cy="430" r="175" fill="#fcd34d" opacity=".28"/>
-  <g opacity=".14" stroke="#b45309" stroke-width="2" fill="none">
-    <rect x="470" y="230" width="230" height="160" rx="14"/>
-    <path d="M495 268h180M495 296h135M495 324h160M495 352h110"/>
+  <rect width="800" height="500" fill="url(#glow)"/>
+  <rect width="800" height="500" fill="url(#dots)"/>
+
+  <!-- 装饰弧线：呼应「新页」品牌视觉 -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.14">
+    <circle cx="690" cy="60" r="210" stroke-width="1.5"/>
+    <circle cx="690" cy="60" r="300" stroke-width="1"/>
+    <circle cx="70" cy="480" r="180" stroke-width="1.5"/>
+    <circle cx="70" cy="480" r="260" stroke-width="1"/>
   </g>
-  <circle cx="215" cy="220" r="66" fill="url(#orb)" opacity=".92"/>
-  <path d="M180 250c8-34 30-56 54-56s38 18 40 44c-14-10-26-12-40-8-15 4-28 12-54 20z" fill="#fff7ed" opacity=".9"/>
-  <text x="215" y="234" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="42" font-weight="700" fill="#78350f" text-anchor="middle">新页</text>
-  <text x="215" y="330" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-size="17" font-weight="600" fill="#92400e" text-anchor="middle" letter-spacing="3">XINPRESS</text>
+
+  <!-- 右侧悬浮的「页面」意象 -->
+  <g transform="translate(546,142)" opacity="0.22">
+    <rect x="0" y="0" width="196" height="216" rx="14" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.35"/>
+    <rect x="20" y="24" width="62" height="62" rx="12" fill="#ffffff" fill-opacity="0.35"/>
+    <rect x="94" y="30" width="80" height="9" rx="4.5" fill="#ffffff"/>
+    <rect x="94" y="50" width="58" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.7"/>
+    <rect x="20" y="106" width="156" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.85"/>
+    <rect x="20" y="128" width="132" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.6"/>
+    <rect x="20" y="150" width="146" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.45"/>
+    <rect x="20" y="178" width="74" height="20" rx="10" fill="#ffffff" fill-opacity="0.55"/>
+  </g>
+
+  <!-- 中央品牌区：居中安全区域，短卡片裁切也能完整显示 -->
+  <g transform="translate(0,-8)">
+    <rect x="122" y="168" width="84" height="84" rx="22" fill="url(#mark)"/>
+    <path d="M147 224l26-26 10 10-26 26-13 3 3-13z" fill="#3b5bdb"/>
+    <path d="M171 198l7-7a5.7 5.7 0 0 1 8 8l-7 7" fill="none" stroke="#3b5bdb" stroke-width="4" stroke-linecap="round"/>
+    <path d="M147 231h35" stroke="#3b5bdb" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+
+    <text x="226" y="214" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="46" font-weight="700" letter-spacing="2" fill="#ffffff">新页</text>
+    <text x="228" y="246" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="16" font-weight="600" letter-spacing="5" fill="#e0e7ff">XINPRESS</text>
+    <line x1="122" y1="262" x2="444" y2="262" stroke="url(#line)" stroke-width="1.5"/>
+    <text x="122" y="288" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" letter-spacing="1.5" fill="#e0e7ff" opacity="0.9">免数据库 · 带后台 · 一键部署</text>
+  </g>
 </svg>
