@@ -22,6 +22,7 @@ Hugo 静态站 + GitHub 仓库即数据库 + Cloudflare Pages 托管 + 仿 WordP
 - **三套自适应主题**：企业官网 / 个人博客 / 单页落地，后台一键切换，图文可改
 - **可视化换肤 + 主题上传**：5 套预设配色、颜色选择器，也支持上传新页主题 ZIP 或 WordPress 主题 ZIP（提取配色生成兼容主题）
 - **网站迁移向导**：输入老站网址，抓取内容并保留原 URL 路径
+- **无损系统更新**：后台「↻ 系统更新」一键同步官方新版程序，自动保留全部设置、文章、图片与自定义主题
 - **文章评论区**：Giscus（GitHub Discussions 驱动，免数据库），在后台「站点设置」填自己的仓库后开启
 
 ## 一键部署（约 5 分钟）
@@ -49,6 +50,20 @@ Hugo 静态站 + GitHub 仓库即数据库 + Cloudflare Pages 托管 + 仿 WordP
 后台保存 → 提交一次 GitHub commit → Cloudflare Pages 自动重建（约 1 分钟生效）。
 
 若用 Deploy 按钮创建的项目已连 Git，天然自动重建；若用 wrangler 直接上传，可在仓库 `Settings → Secrets` 配置 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 并打开 `.github/workflows/deploy.yml` 自动部署。
+
+## 系统更新（无损升级）
+
+官方修复 bug 或发布新版本后，打开后台「↻ 系统更新」即可看到新版本与更新日志，点「立即更新」自动同步官方程序文件到你的仓库并触发 Cloudflare Pages 重建。
+
+升级**只覆盖系统程序代码**（`layouts/`、`functions/`、`static/admin/`、`static/css/`、`static/images/`、`static/_headers`、`hugo.toml`、`data/version.json`、`.github/workflows/`），以下用户数据**绝对不会改动或删除**：
+
+- `data/site.json`（站点设置、主题图文、导航与社交）
+- `content/`（全部文章、页面、分类、标签）
+- `static/uploads/`（后台上传的图片与媒体）
+- `static/themes/`（上传或制作的自定义主题）
+- `wrangler.toml`（你自己绑定的 KV 与站点名）
+
+开发者发布新版本的方法：更新 `gaomeluo/xinpress-template` 的程序文件，并把 `data/version.json` 的 `version` 提高（如 `1.1.0` → `1.2.0`）、补充 `changelog`，客户后台即可收到更新提示。可通过 Pages 环境变量 `XINPRESS_UPSTREAM` 自定义上游仓库。
 
 ## 开启文章评论（可选）
 
