@@ -22,8 +22,25 @@ const api = async (path, opts = {}) => {
 const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); };
 let state = { status: {}, files: [], siteCfg: null, postCache: null };
 
-/* ---------- 统一图片上传：存入本站媒体库 ---------- */
+/* ---------- 统一图片上传：优先外部图床（粘贴截图自动上传），否则本地媒体库 ---------- */
 async function uploadImages(files) {
+  if (!state.siteCfg) { try { await loadSiteCfg(); } catch (_) {} }
+  const host = state.siteCfg?.data?.imageHost;
+  if (host && host.enabled && host.url) {
+    const fd = new FormData();
+    for (const f of files) {
+      const ext = ((f.type || '').split('/')[1] || 'png').replace('jpeg', 'jpg');
+      const name = f.name || ('paste-' + new Date().toISOString().replace(/[:.]/g, '-') + '.' + ext);
+      fd.append('files', f, name);
+    }
+    let r;
+    try { r = await fetch(host.url, { method: 'POST', body: fd }); }
+    catch (e) { throw new Error('无法连接图床，请检查网络'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('上传失败 HTTP ' + r.status));
+    if (!j.ok || !Array.isArray(j.uploaded) || !j.uploaded.length) throw new Error('图床上传返回异常');
+    return j.uploaded.map((u) => u.url);
+  }
   const urls = [];
   for (const f of files) {
     const dataUrl = await new Promise((resolve, reject) => {
@@ -1141,6 +1158,11 @@ async function viewSite() {
       ${field('site.icp', 'ICP 备案号（可留空）', d.site.icp)}
       ${field('site.logo', 'Logo 图片 URL（可留空）', d.site.logo)}
       <p class="muted" style="margin:12px 0 0">分类在左侧「🗂 分类」中单独管理，支持自定义标题与 URL 路径。</p>
+    </div>
+    <div class="panel"><h2>图片上传 / 图床</h2>
+      <p class="muted" style="margin:0 0 12px">启用外部图床后，写作时<strong>粘贴截图自动上传</strong>，选图也直接上传并返回永久外链（如 <code>https://img.inurl.link/api/paste-upload</code>）；关闭则存入本站媒体库。</p>
+      <label class="nav-blank" style="display:inline-flex;margin-bottom:10px"><input type="checkbox" data-k="imageHost.enabled" ${d.imageHost?.enabled ? 'checked' : ''}> 启用外部图床（粘贴截图自动上传）</label>
+      ${field('imageHost.url', '图床上传接口 URL', d.imageHost?.url)}
     </div>
     ${navPanel('main', '顶部导航栏 · 企业官网 / 个人博客', d.nav)}
     ${navPanel('landing', '顶部导航栏 · 单页落地', d.landing?.nav)}
