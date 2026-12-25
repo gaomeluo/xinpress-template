@@ -1,32 +1,97 @@
 {{- $cfg := .Site.Data.site -}}
+{{- $all := where .Site.RegularPages "Section" "posts" -}}
+{{- $total := $all | len -}}
+{{- $size := 12 -}}
+{{- $pageNum := 1 -}}
+{{- if not .Params.preview }}{{ $pageNum = .Paginator.PageNumber }}{{ end -}}
+{{- $totalPages := div (add $total (sub $size 1)) $size -}}
+{{- if lt $totalPages 1 }}{{ $totalPages = 1 }}{{ end -}}
+{{- $start := mul (sub $pageNum 1) $size -}}
+{{- $posts := first $size (after $start $all) -}}
+<div class="blog-hero">
+  <div class="container blog-hero-inner">
+    <div class="blog-hero-copy">
+      <span class="blog-eyebrow">PERSONAL JOURNAL · 个人博客</span>
+      <h1>在文字里，<br><em>慢慢记录</em>每一个想法</h1>
+      <p>{{ $cfg.blog.bio }}</p>
+      <div class="blog-hero-meta">
+        <span><b>{{ $total }}</b> 篇文章</span>
+        <i></i>
+        <span><b>{{ .Site.Taxonomies.categories | len }}</b> 个分类</span>
+        <i></i>
+        <span>由 <b>新页 XinPress</b> 驱动</span>
+      </div>
+    </div>
+    {{ if and (eq $pageNum 1) ($posts | len) }}
+    {{ with index $posts 0 }}
+    {{- $img := .Params.cover | default "" -}}
+    {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
+    <a class="blog-featured" href="{{ .RelPermalink }}">
+      <div class="bf-media">{{ with $img }}<img src="{{ . }}" alt="">{{ else }}<span>✎</span>{{ end }}</div>
+      <div class="bf-body">
+        <span class="bf-label">最新文章</span>
+        <b>{{ .Title }}</b>
+        <small>{{ .Date.Format "2006-01-02" }} · 阅读全文 →</small>
+      </div>
+    </a>
+    {{ end }}
+    {{ end }}
+  </div>
+</div>
+
 <div class="container blog-layout">
   <div class="blog-main">
-    {{ range .Paginator.Pages }}
-    <article class="post-item">
-      <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>
-        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
-        {{ range .Params.tags }}<span class="tag muted">{{ . }}</span>{{ end }}
-      </div>
-      {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="">{{ end }}
-      <p class="excerpt">{{ .Summary | plainify | truncate 140 }}</p>
-      <a class="more" href="{{ .RelPermalink }}">阅读全文 →</a>
-    </article>
-    {{ else }}<p class="muted">还没有文章，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
-    {{ template "_internal/pagination.html" . }}
+    <div class="blog-list-head"><h2>{{ if eq $pageNum 1 }}最新文章{{ else }}更多文章{{ end }}</h2><span>共 {{ $total }} 篇</span></div>
+    <div class="blog-list">
+      {{ $list := $posts }}
+      {{ if eq $pageNum 1 }}{{ $list = after 1 $posts }}{{ end }}
+      {{ range $list }}
+      {{- $img := .Params.cover | default "" -}}
+      {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
+      {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+      <article class="post-item">
+        <a class="post-thumb" href="{{ .RelPermalink }}" aria-hidden="true">
+          {{ with $img }}<img src="{{ . }}" alt="">{{ else }}<span>✎</span>{{ end }}
+        </a>
+        <div class="post-info">
+          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}</div>
+          <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          <p class="excerpt">{{ $sum | truncate 120 }}</p>
+          <a class="more" href="{{ .RelPermalink }}">阅读全文 <span>→</span></a>
+        </div>
+      </article>
+      {{ else }}<p class="muted">还没有文章，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
+    </div>
+    {{ if and (gt $totalPages 1) (not .Params.preview) }}
+    <div class="pagination">
+      {{ if gt $pageNum 1 }}<a href="{{ if eq $pageNum 2 }}/{{ else }}/page/{{ sub $pageNum 1 }}/{{ end }}">← 上一页</a>{{ end }}
+      <span class="current">{{ $pageNum }} / {{ $totalPages }}</span>
+      {{ if lt $pageNum $totalPages }}<a href="/page/{{ add $pageNum 1 }}/">下一页 →</a>{{ end }}
+    </div>
+    {{ end }}
   </div>
+
   <aside class="blog-side">
-    <section class="side-card">
-      {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ end }}
+    <section class="side-card side-author">
+      {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ else }}<div class="avatar-fallback">{{ substr $cfg.blog.author 0 1 }}</div>{{ end }}
       <h3>{{ $cfg.blog.author }}</h3>
       <p>{{ $cfg.blog.bio }}</p>
       <div class="social">{{ range $cfg.blog.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}</div>
     </section>
     <section class="side-card">
-      <h3>分类</h3>
+      <h3>分类目录</h3>
       <ul class="side-list">
         {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a><span>{{ .Count }}</span></li>{{ end }}
       </ul>
+    </section>
+    <section class="side-card">
+      <h3>标签</h3>
+      <div class="tag-cloud">{{ range .Site.Taxonomies.tags }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
+    </section>
+    <section class="side-card side-admin">
+      <b>用新页 XinPress 搭建</b>
+      <p>免数据库、带后台、一键部署的开源静态站。</p>
+      <a href="/admin/">进入内容后台 →</a>
     </section>
   </aside>
 </div>

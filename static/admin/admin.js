@@ -20,8 +20,12 @@ function configGate() {
   const init = !state.status.initialized;
   $('gate-title').textContent = init ? '创建管理员账号' : '登录后台';
   $('gate-sub').textContent = init ? '首次使用：设置管理员用户名和密码，之后即可管理站点' : '使用管理员账号密码登录，无需 GitHub 令牌';
-  $('g-submit').textContent = init ? '创建并进入' : '登录';
+  $('g-submit-text').textContent = init ? '创建并进入' : '登录';
+  $('g-pass').placeholder = init ? '至少 8 位密码' : '请输入密码';
   $('gate-tip').textContent = init ? '账号密码经 PBKDF2 加密存于 Cloudflare KV' : '新页 XinPress · 内容管理';
+  // 仅在演示站显示体验账号，客户自建站不会出现
+  const isDemo = location.hostname === 'web.inurl.link';
+  $('gate-demo').hidden = !(isDemo && !init);
 }
 function showGateError(msg) { $('gate-err').textContent = msg; $('gate-err').hidden = false; }
 function showGate() { $('gate').hidden = false; $('app').hidden = true; }
@@ -31,16 +35,44 @@ function enterApp() {
   navigate('dashboard');
 }
 
+$('g-eye').addEventListener('click', () => {
+  const p = $('g-pass');
+  const show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('g-eye').textContent = show ? '隐藏' : '显示';
+  $('g-eye').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+});
+$('g-fill').addEventListener('click', () => {
+  $('g-user').value = 'admin';
+  $('g-pass').value = 'XinPress@2026';
+  $('gate-err').hidden = true;
+  $('g-user').focus();
+});
+
 $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('gate-err').hidden = true;
   const init = !state.status.initialized;
-  const body = { username: $('g-user').value.trim(), password: $('g-pass').value };
+  const username = $('g-user').value.trim();
+  const password = $('g-pass').value;
+  if (!username) return showGateError('请输入用户名');
+  if (!password) return showGateError('请输入密码');
+  if (init && password.length < 8) return showGateError('密码至少需要 8 位');
+  const btn = $('g-submit'), label = $('g-submit-text');
+  btn.disabled = true; label.textContent = init ? '创建中…' : '登录中…';
   try {
-    await api(init ? '/api/auth/setup' : '/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
-    state.status = await api('/api/auth/status');
+    await api(init ? '/api/auth/setup' : '/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+    // 登录后状态立即回读，确保 Cookie 已生效
+    let attempts = 0;
+    do {
+      state.status = await api('/api/auth/status');
+      if (state.status.loggedIn) break;
+      await new Promise((r) => setTimeout(r, 300));
+    } while (++attempts < 4);
+    if (!state.status.loggedIn) throw new Error('会话未生效，请重试');
     configGate(); enterApp();
   } catch (err) { showGateError(err.message); }
+  finally { btn.disabled = false; label.textContent = init ? '创建并进入' : '登录'; }
 });
 $('btn-logout').addEventListener('click', async () => {
   await api('/api/auth/logout', { method: 'POST' });

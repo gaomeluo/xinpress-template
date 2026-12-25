@@ -1,5 +1,6 @@
-{{- $theme := .Site.Data.site.theme | default "corporate" -}}
 {{- $cfg := .Site.Data.site -}}
+{{- $isPreview := eq .Params.preview true -}}
+{{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="{{ $theme }}">
 <head>
@@ -8,15 +9,21 @@
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
   <link rel="stylesheet" href="/css/base.css">
+  {{ if $isPreview }}
+  <link rel="stylesheet" href="/css/theme-corporate.css">
+  <link rel="stylesheet" href="/css/theme-blog.css">
+  <link rel="stylesheet" href="/css/theme-landing.css">
+  {{ else }}
   <link rel="stylesheet" href="/css/theme-{{ $theme }}.css">
+  {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
 </head>
-<body>
-  {{ partial (printf "themes/%s/header.html" $theme) . }}
+<body data-theme="{{ $theme }}"{{ if $isPreview }} data-preview="1"{{ end }}>
+  {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $theme) . }}{{ end }}
   <main>
     {{ block "main" . }}{{ end }}
   </main>
-  {{ partial (printf "themes/%s/footer.html" $theme) . }}
+  {{ if not $isPreview }}{{ partial (printf "themes/%s/footer.html" $theme) . }}{{ end }}
 </body>
 </html>

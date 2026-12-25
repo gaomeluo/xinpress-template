@@ -87,7 +87,7 @@ export async function isAuthed(request, env) {
 
 export const COOKIE = 'xp_session';
 export function sessionCookie(value, maxAge = 7 * 86400) {
-  return `${COOKIE}=${encodeURIComponent(value)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+  return `${COOKIE}=${encodeURIComponent(value)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 }
 export function clearCookie() {
   return `${COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`;
