@@ -69,6 +69,9 @@ function enterApp() {
   document.body.classList.toggle('readonly', ro);
   $('ro-badge').hidden = !ro;
   $('who').textContent = (state.status.username || '') + (ro ? ' · 演示访客' : '');
+  // 系统更新面向客户标准系统；演示站含专属预览资源，不提供更新入口
+  const updMenu = document.querySelector('.sidebar .menu[data-view="update"]');
+  if (updMenu) updMenu.hidden = !!state.status.demoEnabled;
   navigate('dashboard');
 }
 

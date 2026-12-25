@@ -1,5 +1,5 @@
 // 无损系统更新：只同步系统程序文件，绝不触碰 site.json / content / uploads / themes
-import { requireWrite, isAuthed, json, unauthorized } from '../_lib/auth.js';
+import { requireWrite, isAuthed, json, unauthorized, demoEnabled } from '../_lib/auth.js';
 import { getFile, ghFetch, ghConfig } from '../_lib/github.js';
 import { upstreamFetch, upstreamRepo, isSystemFile, isUserData } from '../_lib/upstream.js';
 
@@ -24,7 +24,10 @@ function cmpVer(a, b) {
 
 export async function onRequest({ request, env }) {
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: '不支持的方法' }, 405);
+  const isDemo = demoEnabled(request, env);
   if (request.method === 'POST') {
+    // 演示站含专属预览资源，禁止对标准模板仓执行覆盖式升级
+    if (isDemo) return json({ error: '演示站不支持系统更新，请下载标准系统自行部署' }, 403);
     const g = await requireWrite(request, env);
     if (g.error) return g.error;
   } else if (!(await isAuthed(request, env))) return unauthorized();
@@ -45,6 +48,7 @@ export async function onRequest({ request, env }) {
       released: remoteVer.released || '',
       changelog: remoteVer.changelog || [],
       upstream,
+      demoOnly: isDemo,
       hasUpdate: cmpVer(remoteVer.version, localVer?.version || '0.0.0') > 0,
       inProgress: !!(plan && plan.cursor < plan.toUpdate.length),
       progress: plan ? { done: plan.cursor, total: plan.toUpdate.length } : null
