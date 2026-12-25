@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 665 949" width="665" height="949" role="img" aria-label="新页 XinPress 单页人像占位">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="0.52" stop-color="#3b5bdb"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.2" r="0.7">
+      <stop offset="0" stop-color="#a5b4fc" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#a5b4fc" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.2" fill="#ffffff" opacity="0.14"/>
+    </pattern>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 竖向圆角卡片：与原站人像占位尺寸比例一致，透明背景留出右侧社交按钮弧线空间 -->
+  <g transform="translate(92,180)">
+    <rect x="0" y="0" width="430" height="600" rx="40" fill="url(#bg)"/>
+    <rect x="0" y="0" width="430" height="600" rx="40" fill="url(#glow)"/>
+    <rect x="0" y="0" width="430" height="600" rx="40" fill="url(#dots)"/>
+    <g fill="none" stroke="#ffffff" stroke-opacity="0.14">
+      <circle cx="370" cy="60" r="170" stroke-width="1.5"/>
+      <circle cx="370" cy="60" r="240" stroke-width="1"/>
+      <circle cx="40" cy="560" r="140" stroke-width="1.5"/>
+    </g>
+
+    <!-- 中央品牌钢笔标识 -->
+    <rect x="125" y="176" width="180" height="180" rx="46" fill="#ffffff"/>
+    <path d="M170 306l64-64 24 24-64 64-32 8 8-32z" fill="#3b5bdb"/>
+    <path d="M234 242l17-17a13 13 0 0 1 18 18l-17 17" fill="none" stroke="#3b5bdb" stroke-width="9" stroke-linecap="round"/>
+    <path d="M170 318h84" stroke="#3b5bdb" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+
+    <text x="215" y="430" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="46" font-weight="700" letter-spacing="4" fill="#ffffff">新页</text>
+    <text x="215" y="466" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="17" font-weight="600" letter-spacing="6" fill="#e0e7ff">XINPRESS</text>
+    <line x1="110" y1="498" x2="320" y2="498" stroke="url(#line)" stroke-width="1.5"/>
+    <text x="215" y="534" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="15" letter-spacing="2" fill="#e0e7ff" opacity="0.9">免数据库 · 带后台 · 一键部署</text>
+  </g>
+</svg>

@@ -170,7 +170,7 @@
       "name_prefix": "我是",
       "name": "你的名字",
       "intro": "在这里写一句话介绍自己，后台「站点设置」可随时修改全部文字与图片。",
-      "avatar": "/images/xinpress-avatar.svg",
+      "avatar": "/images/xinpress-portrait.svg",
       "button_text": "联系我",
       "button_url": "#contact"
     },
