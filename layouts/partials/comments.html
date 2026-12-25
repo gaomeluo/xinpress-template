@@ -1,0 +1,23 @@
+{{/* 评论区：与 blog.gaomeluo.com 一致的 Giscus（GitHub Discussions 驱动，免数据库） */}}
+{{- $cfg := .Site.Data.site -}}
+{{- $c := $cfg.comments -}}
+{{- if and $c $c.enabled (eq ($c.provider | default "giscus") "giscus") $c.repo $c.repoId $c.categoryId -}}
+<section class="xp-comments" id="comments" aria-label="文章评论">
+  <h2 class="xp-comments-title">评论区 <small>由 GitHub Discussions 驱动</small></h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+    data-repo="{{ $c.repo }}"
+    data-repo-id="{{ $c.repoId }}"
+    data-category="{{ $c.category | default "Announcements" }}"
+    data-category-id="{{ $c.categoryId }}"
+    data-mapping="{{ $c.mapping | default "pathname" }}"
+    data-strict="{{ $c.strict | default 0 }}"
+    data-reactions-enabled="{{ $c.reactions | default 1 }}"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="{{ $c.theme | default "light" }}"
+    data-lang="{{ $c.lang | default "zh-CN" }}"
+    crossorigin="anonymous"
+    async></script>
+</section>
+{{- end -}}

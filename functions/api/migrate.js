@@ -1,4 +1,4 @@
-import { isAuthed, json, unauthorized } from '../_lib/auth.js';
+import { requireWrite } from '../_lib/auth.js';
 import { putFile } from '../_lib/github.js';
 
 // 网站迁移向导：抓取老站 URL -> 转 Markdown -> 落仓并保留原 URL 路径
@@ -65,7 +65,8 @@ async function fetchText(url) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!(await isAuthed(request, env))) return unauthorized();
+  const g = await requireWrite(request, env);
+  if (g.error) return g.error;
   let body;
   try { body = await request.json(); } catch (_) { return json({ error: '请求格式错误' }, 400); }
   const url = (body.url || '').trim();

@@ -1,4 +1,4 @@
-import { isAuthed, json, unauthorized } from '../_lib/auth.js';
+import { requireWrite } from '../_lib/auth.js';
 import { getFile, putFile } from '../_lib/github.js';
 
 const MIME_EXT = {
@@ -7,7 +7,8 @@ const MIME_EXT = {
 };
 
 export async function onRequest({ request, env }) {
-  if (!(await isAuthed(request, env))) return unauthorized();
+  const g = await requireWrite(request, env);
+  if (g.error) return g.error;
   let body;
   try { body = await request.json(); } catch (_) { return json({ error: '请求格式错误' }, 400); }
   const dataUrl = body.dataUrl || '';

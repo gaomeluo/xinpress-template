@@ -78,11 +78,38 @@ export function getCookie(request, name) {
   return null;
 }
 
-export async function isAuthed(request, env) {
+export const DEMO_USER = 'demo';
+export const DEMO_PASS = 'demo123456';
+
+// 仅演示站开启只读演示账号；客户自建站不受影响
+export function demoEnabled(request, env) {
+  if (env && env.DEMO_MODE === '1') return true;
+  try { return new URL(request.url).hostname === 'web.inurl.link'; } catch (_) { return false; }
+}
+
+export async function getSession(request, env) {
   const payload = await verifySession(env, getCookie(request, 'xp_session'));
-  if (!payload) return false;
+  if (!payload) return null;
+  if (payload.u === DEMO_USER && demoEnabled(request, env)) {
+    return { username: DEMO_USER, role: 'demo', readOnly: true };
+  }
   const admin = await getAdmin(env);
-  return !!(admin && admin.username === payload.u);
+  if (admin && admin.username === payload.u) {
+    return { username: admin.username, role: 'admin', readOnly: false };
+  }
+  return null;
+}
+
+export async function isAuthed(request, env) {
+  return !!(await getSession(request, env));
+}
+
+export const forbidden = () => json({ error: '演示账号为只读模式，无法修改内容。请使用管理员账号登录。' }, 403);
+export async function requireWrite(request, env) {
+  const s = await getSession(request, env);
+  if (!s) return { error: unauthorized() };
+  if (s.readOnly) return { error: forbidden() };
+  return { session: s };
 }
 
 export const COOKIE = 'xp_session';

@@ -1,4 +1,4 @@
-import { isAuthed, json, unauthorized } from '../../_lib/auth.js';
+import { isAuthed, json, unauthorized, requireWrite } from '../../_lib/auth.js';
 import { getFile, putFile, deleteFile, listTree } from '../../_lib/github.js';
 import { postsCacheKey } from '../posts.js';
 
@@ -19,10 +19,13 @@ const safePath = (p) => {
 };
 
 export async function onRequest({ request, env }) {
-  if (!(await isAuthed(request, env))) return unauthorized();
+  const method = request.method;
+  if (method !== 'GET' && method !== 'HEAD') {
+    const g = await requireWrite(request, env);
+    if (g.error) return g.error;
+  } else if (!(await isAuthed(request, env))) return unauthorized();
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/content\/?/, '');
-  const method = request.method;
 
   // 列出仓库内容树
   if (!path && method === 'GET') {

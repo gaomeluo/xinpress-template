@@ -22,19 +22,15 @@ img{max-width:100%!important;height:auto}
 .video-card,.video-info-display-wrapper{overflow:hidden}
 .hero-portrait,.hero-portrait .image{overflow:visible!important}
 .hero-portrait img,.video-card img{display:block;max-width:100%!important;height:auto!important;object-fit:contain!important}
-/* 人像右侧社交按钮：独立于人像容器，纵向完整显示 4 个，不被裁切 */
-.hero-social{position:absolute;right:28px;top:26%;z-index:20;display:flex;flex-direction:column;gap:14px}
-.hero-social a{display:block;width:46px;height:46px;line-height:44px;text-align:center;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:#252734;color:#fff;font-size:19px;transition:.2s;text-decoration:none}
-.hero-social a:hover{background:#fff;color:#252734;border-color:#fff}
-@media(max-width:991px){.hero-social{right:14px;top:22%;gap:10px}.hero-social a{width:38px;height:38px;line-height:36px;font-size:15px}}
-
 .xp-ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:currentColor;flex-shrink:0}
 .icon-space-left .xp-ico{margin-left:10px;vertical-align:-.16em}
 .social-link a .xp-ico{width:18px;height:18px;vertical-align:middle}
-.hero-social a{display:flex;align-items:center;justify-content:center;line-height:1}
-.hero-social .xp-ico{width:19px;height:19px}
+/* 与原站 1:1 一致的弧形社交按钮：使用内联 SVG，保持原站各断点定位 */
+.hero-portrait .social-link a{display:flex;align-items:center;justify-content:center;line-height:1}
+.hero-portrait .social-link a .xp-ico{width:17px;height:17px}
+@media(min-width:992px){.hero-portrait .social-link a .xp-ico{width:20px;height:20px}}
+@media(min-width:1800px){.hero-portrait .social-link a .xp-ico{width:26px;height:26px}}
 .offcanvas-close .xp-ico,.offside-menu .xp-ico{width:20px;height:20px;vertical-align:middle}
-@media(max-width:991px){.hero-social .xp-ico{width:16px;height:16px}}
 </style>
 </head>
 <body>
@@ -57,38 +53,13 @@ img{max-width:100%!important;height:auto}
           <div class="col"><!-- Start Header Logo --><a href="index.html" class="header-logo"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="新页" loading="lazy"></a><!-- End Header Logo --></div>
           <div class="col-auto"><!-- Start Header Menu -->
             <ul class="header-nav">
-              <li><a href="index.html">首页</a></li>
-			  <!-- 
-              <li class="has-dropdown"><a href="service-list.html">Service</a>
-                <ul class="submenu">
-                  <li><a href="service-list.html">Services</a></li>
-                  <li><a href="service-details.html">Service Details</a></li>
-                </ul>
-              </li>
-              <li class="has-dropdown"><a href="blog-list.html">Blog</a>
-                <ul class="submenu">
-                  <li><a href="blog-list.html">Blog List Full Width</a></li>
-                  <li><a href="blog-list-sidebar-left.html">Blog List Left Sidebar</a></li>
-                  <li><a href="blog-list-sidebar-right.html">Blog List Right Sidebar</a></li>
-                  <li><a href="blog-details.html">Blog Details Full Width</a></li>
-                  <li><a href="blog-details-sidebar-left.html">Blog Details Left Sidebar</a></li>
-                  <li><a href="blog-details-sidebar-right.html">Blog Details Right Sidebar</a></li>
-                </ul>
-              </li>
-              <li class="has-dropdown"><a href="#">Pages</a>
-                <ul class="submenu">
-                  <li><a href="about.html">About Us</a></li>
-                  <li><a href="project-list.html">Project</a></li>
-                  <li><a href="project-details.html">Project Details</a></li>
-                  <li><a href="faq.html">FAQ</a></li>
-                  <li><a href="404-page.html">404 Page</a></li>
-                </ul>
-              </li>
-			  -->
-              <li><a href="https://blog.gaomeluo.com/" target="_blank">博客</a></li>
-			  <li><a href="https://inurl.top/" target="_blank">私密</a></li>
-			  <li><a href="https://inurl.link/" target="_blank">探索·发现</a></li>
-			  <li><a href="https://token.inurl.link/" target="_blank">聚合Token</a></li>
+              {{- $lnav := .Site.Data.site.landing.nav -}}
+              {{- if not $lnav -}}
+                {{- $lnav = (slice (dict "label" "首页" "url" "/") (dict "label" "博客" "url" "https://blog.gaomeluo.com/" "blank" true) (dict "label" "私密" "url" "https://inurl.top/" "blank" true) (dict "label" "探索·发现" "url" "https://inurl.link/" "blank" true) (dict "label" "聚合Token" "url" "https://token.inurl.link/" "blank" true)) -}}
+              {{- end -}}
+              {{- range $lnav -}}
+              <li><a href="{{ .url }}"{{ if .blank }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a></li>
+              {{- end -}}
             </ul>
             <!-- End Header Menu --></div>
           <div class="col">
@@ -121,37 +92,9 @@ img{max-width:100%!important;height:auto}
       <div class="mobile-menu-bottom"><!-- Start Mobile Menu Nav -->
         <div class="offcanvas-menu">
           <ul>
-            <li><a href="index.html"><span>首页</span></a></li>
-			<!-- 
-            <li><a href="#"><span>Services</span></a>
-              <ul class="mobile-sub-menu">
-                <li><a href="service-list.html">Service List</a></li>
-                <li><a href="service-details.html">Service Details</a></li>
-              </ul>
-            </li>
-            <li><a href="#"><span>Blog</span></a>
-              <ul class="mobile-sub-menu">
-                <li><a href="blog-list.html">Blog List Full Width</a></li>
-                <li><a href="blog-list-sidebar-left.html">Blog List Left Sidebar</a></li>
-                <li><a href="blog-list-sidebar-right.html">Blog List Right Sidebar</a></li>
-                <li><a href="blog-details.html">Blog Details Full Width</a></li>
-                <li><a href="blog-details-sidebar-left.html">Blog Details Left Sidebar</a></li>
-                <li><a href="blog-details-sidebar-right.html">Blog Details Right Sidebar</a></li>
-              </ul>
-            </li>
-            <li><a href="#"><span>Pages</span></a>
-              <ul class="mobile-sub-menu">
-                <li><a href="about.html">About Us</a></li>
-                <li><a href="project-list.html">Project</a></li>
-                <li><a href="project-details.html">Project Details</a></li>
-                <li><a href="faq.html">FAQ</a></li>
-                <li><a href="404-page.html">404 Page</a></li>
-              </ul>
-            </li>
-			-->
-			
-			<li><a href="https://blog.gaomeluo.com/" target="_blank"><span>博客</span></a></li>
-			<li><a href="https://inurl.top/" target="_blank"><span>私密</span></a></li>
+            {{- range $item := .Site.Data.site.landing.nav -}}
+            <li><a href="{{ $item.url }}"{{ if $item.blank }} target="_blank" rel="noopener"{{ end }}><span>{{ $item.label }}</span></a></li>
+            {{- end -}}
           </ul>
         </div>
         <!-- End Mobile Menu Nav --></div>
@@ -197,12 +140,15 @@ img{max-width:100%!important;height:auto}
         <div class="image"><img class="img-fluid" src="{{ .Site.Data.site.landing.hero.avatar | default "/lxx/assets/images/portrait/portrait-hero.webp" }}" alt="{{ .Site.Data.site.landing.hero.name }}" fetchpriority="high" decoding="async">
           <div class="image-half-round-shape"></div>
         </div>
-      </div>
-      <div class="hero-social" aria-label="社交媒体">
-        <a href="https://www.facebook.com/gaomeluo" target="_blank" rel="noopener" title="Facebook"><svg class="xp-ico"><use href="#ico-facebook"/></svg></a>
-        <a href="https://github.com/gaomeluo" target="_blank" rel="noopener" title="GitHub"><svg class="xp-ico"><use href="#ico-github"/></svg></a>
-        <a href="https://x.com/lixiaoxin_com" target="_blank" rel="noopener" title="X"><svg class="xp-ico"><use href="#ico-twitter"/></svg></a>
-        <a href="https://www.linkedin.com/in/ilixin/" target="_blank" rel="noopener" title="LinkedIn"><svg class="xp-ico"><use href="#ico-linkedin"/></svg></a>
+        <div class="social-link" aria-label="社交媒体">
+          {{- $social := .Site.Data.site.landing.social -}}
+          {{- if not $social -}}
+            {{- $social = (slice (dict "label" "Facebook" "url" "https://www.facebook.com/gaomeluo" "icon" "facebook") (dict "label" "GitHub" "url" "https://github.com/gaomeluo" "icon" "github") (dict "label" "X" "url" "https://x.com/lixiaoxin_com" "icon" "twitter") (dict "label" "LinkedIn" "url" "https://www.linkedin.com/in/ilixin/" "icon" "linkedin")) -}}
+          {{- end -}}
+          {{- range first 4 $social -}}
+          <a href="{{ .url }}" target="_blank" rel="noopener" title="{{ .label }}"><svg class="xp-ico"><use href="#ico-{{ .icon | default "github" }}"/></svg></a>
+          {{- end -}}
+        </div>
       </div>
     </div>
   </div>

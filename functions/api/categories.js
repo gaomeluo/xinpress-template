@@ -1,5 +1,5 @@
 // 分类管理：标题与 URL 路径（slug）均可自定义，自动生成 Hugo term 页并同步文章分类
-import { isAuthed, json, unauthorized } from '../_lib/auth.js';
+import { isAuthed, json, unauthorized, requireWrite } from '../_lib/auth.js';
 import { getFile, putFile, deleteFile, listTree } from '../_lib/github.js';
 import { postsCacheKey } from './posts.js';
 
@@ -13,7 +13,10 @@ const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob((s || '').re
 const validSlug = (s) => /^[a-z0-9\u4e00-\u9fa5][a-z0-9\u4e00-\u9fa5_-]{0,39}$/i.test(s);
 
 export async function onRequest({ request, env }) {
-  if (!(await isAuthed(request, env))) return unauthorized();
+  if (request.method !== 'GET') {
+    const g = await requireWrite(request, env);
+    if (g.error) return g.error;
+  } else if (!(await isAuthed(request, env))) return unauthorized();
   const kv = env.XINPRESS_KV;
   const bust = async () => { try { if (kv) await kv.delete(postsCacheKey(env)); } catch (_) {} };
 

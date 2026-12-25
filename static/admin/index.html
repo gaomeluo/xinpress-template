@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>新页 · 内容管理</title>
-<link rel="stylesheet" href="/admin/admin.css?v=20261225j">
+<link rel="stylesheet" href="/admin/admin.css?v=20261225k">
 </head>
 <body>
 
@@ -84,8 +84,8 @@
           </button>
         </form>
         <div id="gate-demo" class="gate-demo" hidden>
-          <div class="gate-demo-top"><span>演示站体验账号</span><button type="button" id="g-fill">一键填入</button></div>
-          <div class="gate-demo-val">825370356@qq.com <span>/</span> gaomeluo168+</div>
+          <div class="gate-demo-top"><span>演示体验账号（只读，仅可浏览后台）</span><button type="button" id="g-fill">一键填入</button></div>
+          <div class="gate-demo-val">demo <span>/</span> demo123456</div>
         </div>
         <p class="gate-tip" id="gate-tip"></p>
       </div>
@@ -97,7 +97,7 @@
 <div id="app" class="app" style="display:none">
   <header class="admin-bar">
     <div class="bar-left"><a href="/" target="_blank" class="site-name">✎ 新页 <small>访问站点 ↗</small></a></div>
-    <div class="bar-right"><span id="who" class="who"></span><button id="btn-logout" class="btn-link">退出</button></div>
+    <div class="bar-right"><span id="ro-badge" class="ro-badge" hidden>只读演示模式</span><span id="who" class="who"></span><button id="btn-logout" class="btn-link">退出</button></div>
   </header>
   <div class="admin-body">
     <aside class="sidebar" id="sidebar">
@@ -119,6 +119,6 @@
   </div>
 </div>
 <div id="toast" class="toast" hidden></div>
-<script src="/admin/admin.js?v=20261225j"></script>
+<script src="/admin/admin.js?v=20261225k"></script>
 </body>
 </html>

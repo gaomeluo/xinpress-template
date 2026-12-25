@@ -12,17 +12,31 @@
   "nav": [
     {
       "label": "首页",
-      "url": "/"
+      "url": "/",
+      "blank": false
     },
     {
       "label": "文章",
-      "url": "/posts/"
+      "url": "/posts/",
+      "blank": false
     },
     {
       "label": "关于",
-      "url": "/about/"
+      "url": "/about/",
+      "blank": false
     }
   ],
+  "comments": {
+    "enabled": true,
+    "provider": "giscus",
+    "repo": "gaomeluo/inurl-top",
+    "repoId": "R_kgDOThbWaw",
+    "category": "Announcements",
+    "categoryId": "DIC_kwDOThbWa84DB4AG",
+    "mapping": "pathname",
+    "theme": "light",
+    "lang": "zh-CN"
+  },
   "corporate": {
     "hero": {
       "eyebrow": "XINPRESS · 新一代静态站",
@@ -121,6 +135,19 @@
     ]
   },
   "landing": {
+    "nav": [
+      { "label": "首页", "url": "/", "blank": false },
+      { "label": "博客", "url": "https://blog.gaomeluo.com/", "blank": true },
+      { "label": "私密", "url": "https://inurl.top/", "blank": true },
+      { "label": "探索·发现", "url": "https://inurl.link/", "blank": true },
+      { "label": "聚合Token", "url": "https://token.inurl.link/", "blank": true }
+    ],
+    "social": [
+      { "label": "Facebook", "url": "https://www.facebook.com/gaomeluo", "icon": "facebook" },
+      { "label": "GitHub", "url": "https://github.com/gaomeluo", "icon": "github" },
+      { "label": "X", "url": "https://x.com/lixiaoxin_com", "icon": "twitter" },
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/ilixin/", "icon": "linkedin" }
+    ],
     "hero": {
       "greeting": "大家好！",
       "name_prefix": "我是",
@@ -155,7 +182,7 @@
     ],
     "contact": {
       "title": "保持联系",
-      "email": "hello@example.com",
+      "email": "825370356@qq.com",
       "note": "欢迎交流 AI、建站与一切有趣的想法。"
     },
     "logo": "/lxx/assets/images/logo/logo.png"

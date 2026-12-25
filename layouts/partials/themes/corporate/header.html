@@ -3,7 +3,7 @@
   <div class="container nav">
     <a class="logo" href="/">{{ with $cfg.site.logo }}<img src="{{ . }}" alt="">{{ end }}<span>{{ $cfg.site.name }}</span></a>
     <nav class="nav-links">
-      {{ range $cfg.nav }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}
+      {{ range $cfg.nav }}<a href="{{ .url }}"{{ if .blank }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a>{{ end }}
       <a class="btn btn-primary btn-sm" href="/admin/">后台管理</a>
     </nav>
     <button class="nav-toggle" aria-label="菜单" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>

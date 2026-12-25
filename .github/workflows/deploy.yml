@@ -4,6 +4,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 串行部署，避免连续保存时多次 wrangler deploy 互相覆盖导致前台与后台主题/内容不一致
+concurrency:
+  group: pages-deploy-${{ vars.CF_PAGES_PROJECT }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

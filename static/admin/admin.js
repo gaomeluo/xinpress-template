@@ -2,6 +2,11 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const api = async (path, opts = {}) => {
+  const method = (opts.method || 'GET').toUpperCase();
+  if (state.status?.readOnly && method !== 'GET' && !/^\/api\/auth\/(login|logout)$/.test(path)) {
+    toast('演示账号为只读模式，仅供查看');
+    throw new Error('演示账号为只读模式，无法修改内容');
+  }
   const r = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) {
@@ -10,6 +15,7 @@ const api = async (path, opts = {}) => {
     toast('登录已过期，请重新登录');
     throw new Error('登录已过期，请重新登录');
   }
+  if (r.status === 403 && d.error) { toast(d.error); throw new Error(d.error); }
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
   return d;
 };
@@ -31,8 +37,10 @@ function configGate() {
   $('g-pass').placeholder = init ? '至少 8 位密码' : '请输入密码';
   $('gate-tip').textContent = init ? '账号密码经 PBKDF2 加密存于 Cloudflare KV' : '新页 XinPress · 内容管理';
   // 仅在演示站显示体验账号，客户自建站不会出现
-  const isDemo = location.hostname === 'web.inurl.link';
+  const isDemo = !!state.status.demoEnabled;
   $('gate-demo').hidden = !(isDemo && !init);
+  $('gate-sub').textContent = init ? '首次使用：设置管理员用户名和密码，之后即可管理站点'
+    : isDemo ? '使用管理员账号登录管理，或使用演示账号只读体验' : '使用管理员账号密码登录，无需 GitHub 令牌';
 }
 function showGateError(msg) { $('gate-err').textContent = msg; $('gate-err').hidden = false; }
 function showGate() {
@@ -42,7 +50,10 @@ function showGate() {
 function enterApp() {
   $('gate').hidden = true; $('gate').style.display = 'none';
   $('app').hidden = false; $('app').style.display = 'block';
-  $('who').textContent = state.status.username || '';
+  const ro = !!state.status.readOnly;
+  document.body.classList.toggle('readonly', ro);
+  $('ro-badge').hidden = !ro;
+  $('who').textContent = (state.status.username || '') + (ro ? ' · 演示访客' : '');
   navigate('dashboard');
 }
 
@@ -54,8 +65,8 @@ $('g-eye').addEventListener('click', () => {
   $('g-eye').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
 });
 $('g-fill').addEventListener('click', () => {
-  $('g-user').value = '825370356@qq.com';
-  $('g-pass').value = 'gaomeluo168+';
+  $('g-user').value = 'demo';
+  $('g-pass').value = 'demo123456';
   $('gate-err').hidden = true;
   $('g-user').focus();
 });
@@ -88,6 +99,8 @@ $('gate-form').addEventListener('submit', async (e) => {
 $('btn-logout').addEventListener('click', async () => {
   await api('/api/auth/logout', { method: 'POST' });
   state.status = await api('/api/auth/status');
+  document.body.classList.remove('readonly');
+  $('ro-badge').hidden = true;
   configGate(); showGate();
 });
 
@@ -152,20 +165,35 @@ function buildPost(meta, body) {
 }
 const listMd = (dir) => state.files.filter((f) => f.path.startsWith(dir) && f.path.endsWith('.md'));
 
+/* 前台实际生效主题（用于核对后台保存与线上部署是否一致） */
+async function liveTheme() {
+  try {
+    const r = await fetch('/?_xp=' + Date.now(), { cache: 'no-store' });
+    const html = await r.text();
+    const m = html.match(/<body[^>]*data-theme=["']?([a-z0-9_-]+)/i);
+    return m ? m[1] : null;
+  } catch (_) { return null; }
+}
+const themeLabel = (t) => ({ corporate: '企业官网', blog: '个人博客', landing: '单页落地' }[t] || t);
+
 /* ---------- 仪表盘 ---------- */
 async function viewDashboard() {
   const posts = listMd('content/posts/').length, pages = listMd('content/pages/').length;
   const media = state.files.filter((f) => f.path.startsWith('static/uploads/')).length;
   const theme = state.siteCfg?.data?.theme || 'corporate';
-  const themeName = { corporate: '企业官网', blog: '个人博客', landing: '单页落地' }[theme] || theme;
+  const themeName = themeLabel(theme);
+  const live = await liveTheme();
+  const synced = !live || live === theme;
   $('main').innerHTML = `
     <h1>仪表盘</h1>
+    ${state.status.readOnly ? '<p class="ro-note">当前为 <b>只读演示账号</b>：可以自由点击左侧菜单、查看文章/分类/主题/站点设置，所有写入操作已禁用。需要真实管理站点请使用管理员账号登录。</p>' : ''}
     <div class="card-grid">
       <div class="stat-card"><div class="n">${posts}</div><div class="l">文章</div></div>
       <div class="stat-card"><div class="n">${pages}</div><div class="l">页面</div></div>
       <div class="stat-card"><div class="n">${media}</div><div class="l">媒体文件</div></div>
-      <div class="stat-card"><div class="n" style="font-size:18px">${esc(themeName)}</div><div class="l">当前主题</div></div>
+      <div class="stat-card"><div class="n" style="font-size:18px">${esc(themeName)}</div><div class="l">当前主题 ${synced ? '· 已上线' : '· 重建中'}</div></div>
     </div>
+    ${synced ? '' : `<p class="ro-note" id="theme-sync-note">主题已保存为「${esc(themeName)}」，前台仍在显示「${esc(themeLabel(live))}」，正在自动重建，通常 1 分钟内生效。</p>`}
     <div class="panel" style="margin-top:18px">
       <h2>快捷操作</h2>
       <div class="actions" style="margin-top:0">
@@ -181,6 +209,14 @@ async function viewDashboard() {
       <p class="muted" style="margin:0">仓库：<code>${esc(state.status.repo || '未配置')}</code> · 保存后自动触发 Cloudflare Pages 重建，约 1 分钟生效。</p>
     </div>`;
   try { const d = await loadPosts(); $('dash-recent').innerHTML = '<h2>最近文章</h2>' + recentTable(6, d); } catch (_) {}
+  if (!synced) {
+    let n = 0;
+    const timer = setInterval(async () => {
+      const l = await liveTheme();
+      if (l === theme) { clearInterval(timer); const el = $('theme-sync-note'); if (el) el.remove(); $('main')?.querySelectorAll('.stat-card .l').forEach((x) => { if (x.textContent.includes('重建中')) x.textContent = '当前主题 · 已上线'; }); }
+      else if (++n > 18) clearInterval(timer);
+    }, 10000);
+  }
 }
 
 function recentTable(limit = 6, data = null) {
@@ -709,37 +745,126 @@ const SAMPLE_JSON = JSON.stringify({
   id: 'midnight', name: '暗夜极简', desc: '深色背景 + 天蓝强调色，基于内置博客布局换肤', version: '1.0'
 }, null, 2);
 
+/* 从 WordPress / 其他 CMS 主题 style.css 提取元信息与主色，生成静态站兼容主题 */
+function wpStyleToTheme(css, id, name) {
+  const header = css.slice(0, 4000);
+  const get = (k) => (header.match(new RegExp('^\\s*' + k + '\\s*:\\s*(.+)$', 'im')) || [])[1]?.trim() || '';
+  const wpName = get('Theme Name') || name || id;
+  const wpDesc = get('Description') || '';
+  const wpVer = get('Version') || '1.0';
+  // 统计 CSS 中出现频率较高的彩色 hex，取最醒目的作为强调色
+  const colors = (css.match(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi) || []).map((x) => x.toLowerCase());
+  const freq = {};
+  for (const c of colors) freq[c] = (freq[c] || 0) + 1;
+  const isGray = (h) => {
+    const s = h.replace('#', '');
+    const r = parseInt(s.length === 3 ? s[0] + s[0] : s.slice(0, 2), 16);
+    const g = parseInt(s.length === 3 ? s[1] + s[1] : s.slice(2, 4), 16);
+    const b = parseInt(s.length === 3 ? s[2] + s[2] : s.slice(4, 6), 16);
+    return Math.max(r, g, b) - Math.min(r, g, b) < 28;
+  };
+  const ranked = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+  const accent = ranked.find(([c]) => !isGray(c) && !/^(#fff|#ffffff|#000|#000000)$/.test(c))?.[0] || '#3b5bdb';
+  const dark = ranked.find(([c]) => isGray(c) && parseInt(c.slice(1, 3), 16) < 90)?.[0] || '#1e293b';
+  const body = `/* 由 WordPress 主题「${wpName}」配色自动生成 · 新页 XinPress 静态兼容版 */
+body[data-theme="${id}"]{
+  --accent:${accent}; --text:${dark}; --bg:#ffffff; --surface:#f8fafc;
+  --border:#e2e8f0; --muted:#64748b; --soft:${accent}14; --radius:12px;
+}
+body[data-theme="${id}"] .site-header,
+body[data-theme="${id}"] .blog-header{border-bottom:2px solid ${accent}}
+body[data-theme="${id}"] .btn-primary,
+body[data-theme="${id}"] .blog-write{background:${accent};border-color:${accent}}
+`;
+  const meta = { id, name: wpName, desc: (wpDesc || '').slice(0, 100) || '从 WordPress 主题提取配色生成', version: wpVer, source: 'wordpress' };
+  return { css: body, meta };
+}
+
 async function uploadThemeZip(file) {
   const entries = await unzipEntries(await file.arrayBuffer());
   const text = (u8) => new TextDecoder().decode(u8);
-  const cssEntry = entries.find((e) => e.name.split('/').pop() === 'theme.css');
-  if (!cssEntry) throw new Error('主题包缺少 theme.css');
-  const cfgEntry = entries.find((e) => e.name.split('/').pop() === 'theme.json');
+  const byBase = (base) => entries.find((e) => e.name.split('/').pop() === base);
+  let cssEntry = byBase('theme.css');
+  let cfgEntry = byBase('theme.json');
   let meta = {};
+  let fromWp = false, wpName = '';
+  const wpStyle = byBase('style.css');
+  const wpFunctions = entries.some((e) => e.name.split('/').pop() === 'functions.php');
+
+  if (!cssEntry && wpStyle && wpFunctions) {
+    // WordPress 主题包：提取配色与元信息，转换为静态站可用的换肤主题
+    const generated = wpStyleToTheme(text(wpStyle.data), '', file.name.replace(/\.zip$/i, ''));
+    cssEntry = { name: 'theme.css', data: new TextEncoder().encode(generated.css) };
+    cfgEntry = { name: 'theme.json', data: new TextEncoder().encode(JSON.stringify(generated.meta, null, 2)) };
+    meta = generated.meta;
+    fromWp = true; wpName = generated.meta.name;
+  } else if (!cssEntry && wpStyle && /Theme Name\s*:/i.test(text(wpStyle.data).slice(0, 1500))) {
+    const generated = wpStyleToTheme(text(wpStyle.data), '', file.name.replace(/\.zip$/i, ''));
+    cssEntry = { name: 'theme.css', data: new TextEncoder().encode(generated.css) };
+    cfgEntry = { name: 'theme.json', data: new TextEncoder().encode(JSON.stringify(generated.meta, null, 2)) };
+    meta = generated.meta;
+    fromWp = true; wpName = generated.meta.name;
+  }
+  if (!cssEntry) throw new Error('未识别到主题：请上传含 theme.css 的新页主题包，或 WordPress 主题 ZIP（含 style.css / functions.php）');
   if (cfgEntry) { try { meta = JSON.parse(text(cfgEntry.data)); } catch (_) { throw new Error('theme.json 格式错误'); } }
   let id = String(meta.id || file.name.replace(/\.zip$/i, '') || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-|-$/g, '');
   if (!id || BUILTIN_THEMES.some((t) => t.id === id)) id = 'theme-' + Date.now().toString(36);
+  if (fromWp) meta.desc = '从 WordPress 主题「' + wpName + '」提取配色生成（静态站兼容）';
   const allowed = entries.filter((e) => {
     const base = e.name.split('/').pop();
-    return base === 'theme.css' || base === 'theme.json' || /^preview\.(png|jpe?g|gif|webp|svg)$/i.test(base);
+    return base === 'theme.css' || base === 'theme.json' || /^preview\.(png|jpe?g|gif|webp|svg)$/i.test(base)
+      || (fromWp && /^screenshot\.(png|jpe?g|gif|webp)$/i.test(base));
   });
   const files = [];
   for (const e of allowed) {
     const base = e.name.split('/').pop();
-    const target = base === 'theme.css' ? 'theme.css' : (base === 'theme.json' ? 'theme.json' : base.replace(/\.jpeg$/i, '.jpg'));
+    const target = base === 'theme.css' ? 'theme.css' : (base === 'theme.json' ? 'theme.json'
+      : (/^screenshot\./i.test(base) ? 'preview.' + base.split('.').pop().replace(/jpeg/i, 'jpg') : base.replace(/\.jpeg$/i, '.jpg')));
     await api('/api/content/static/themes/' + id + '/' + target, {
       method: 'PUT', body: JSON.stringify({ base64: bytesToB64(e.data), message: 'Upload theme ' + id + '/' + target })
     });
     files.push(target);
   }
+  if (!files.includes('theme.css')) {
+    await api('/api/content/static/themes/' + id + '/theme.css', {
+      method: 'PUT', body: JSON.stringify({ base64: bytesToB64(cssEntry.data), message: 'Upload theme ' + id + '/theme.css' })
+    });
+    files.push('theme.css');
+  }
+  if (!files.includes('theme.json')) {
+    await api('/api/content/static/themes/' + id + '/theme.json', {
+      method: 'PUT', body: JSON.stringify({ base64: bytesToB64(new TextEncoder().encode(JSON.stringify(meta, null, 2))), message: 'Upload theme ' + id + '/theme.json' })
+    });
+    files.push('theme.json');
+  }
   const custom = state.siteCfg.data.custom_themes || [];
-  const entry = { id, name: meta.name || id, desc: meta.desc || meta.description || '', version: meta.version || '1.0', files };
+  const entry = { id, name: meta.name || id, desc: meta.desc || meta.description || '', version: meta.version || '1.0', files, source: meta.source || 'xinpress' };
   const idx = custom.findIndex((x) => x.id === id);
   idx >= 0 ? (custom[idx] = entry) : custom.push(entry);
   state.siteCfg.data.custom_themes = custom;
   await saveSiteCfg('Add theme ' + id);
-  return entry;
+  return { entry, fromWp, wpName };
 }
+
+/* 可视化换肤：无需写 CSS，选配色即可生成主题包 */
+const PALETTES = [
+  { name: '靛蓝经典', accent: '#3b5bdb', text: '#1e293b', bg: '#ffffff', surface: '#f8fafc' },
+  { name: '墨绿书卷', accent: '#0f766e', text: '#1c1917', bg: '#fdfcf8', surface: '#f5f3ec' },
+  { name: '暖橘晨光', accent: '#ea580c', text: '#292524', bg: '#fffdf9', surface: '#fef3e7' },
+  { name: '玫瑰豆沙', accent: '#be185d', text: '#27272a', bg: '#fffafb', surface: '#fdf2f6' },
+  { name: '暗夜天青', accent: '#38bdf8', text: '#e2e8f0', bg: '#0f172a', surface: '#1e293b' }
+];
+const makePaletteCss = (id, p) => `/* 新页可视化换肤：${p.name} */
+body[data-theme="${id}"]{
+  --accent:${p.accent}; --text:${p.text}; --bg:${p.bg}; --surface:${p.surface};
+  --border:${p.bg === '#ffffff' ? '#e2e8f0' : '#334155'}; --muted:#64748b;
+  --soft:${p.accent}18; --radius:12px;
+}
+body[data-theme="${id}"] .site-header,
+body[data-theme="${id}"] .blog-header{border-bottom:2px solid ${p.accent}}
+body[data-theme="${id}"] .btn-primary,
+body[data-theme="${id}"] .blog-write{background:${p.accent};border-color:${p.accent}}
+`;
 
 async function viewThemes() {
   const cur = state.siteCfg.data.theme || 'corporate';
@@ -763,8 +888,24 @@ async function viewThemes() {
       </div>`).join('')}
     </div>
     <div class="panel" style="margin-top:18px">
-      <h2>上传自定义主题（ZIP）</h2>
-      <p class="muted" style="margin:0 0 12px">把 <code>theme.css</code>（必需）、<code>theme.json</code>（可选：id / name / desc / version）、<code>preview.png</code>（可选）打包成 ZIP 上传。CSS 可直接覆盖内置变量 <code>--bg / --surface / --text / --muted / --border / --accent</code> 实现一键换肤，也可用 <code>body[data-theme="你的主题ID"]</code> 精确控制。</p>
+      <h2>可视化换肤（不会写代码也能做主题）</h2>
+      <p class="muted" style="margin:0 0 12px">选一套配色或自定义颜色，点「生成并应用」即可自动创建一套新主题，无需手写 CSS。</p>
+      <div id="palette-list" class="palette-list">${PALETTES.map((p, i) => `<button type="button" class="palette-chip" data-p="${i}"><i style="background:${p.accent}"></i>${p.name}</button>`).join('')}</div>
+      <div class="form-row" style="margin-top:12px">
+        <label>主题名称<input id="pal-name" value="我的主题" placeholder="例如：品牌蓝"></label>
+        <label>强调色<input id="pal-accent" type="color" value="#3b5bdb"></label>
+        <label>文字色<input id="pal-text" type="color" value="#1e293b"></label>
+        <label>背景色<input id="pal-bg" type="color" value="#ffffff"></label>
+      </div>
+      <div class="actions" style="margin-top:10px"><button class="btn btn-primary" id="pal-apply">生成并应用</button></div>
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>上传主题包（支持新页 ZIP / WordPress 主题 ZIP）</h2>
+      <p class="muted" style="margin:0 0 12px">
+        · <b>新页主题包</b>：含 <code>theme.css</code>（必需）、<code>theme.json</code>、<code>preview.png</code>，可直接换肤。<br>
+        · <b>WordPress / Typecho 等 CMS 主题 ZIP</b>：直接上传即可自动识别 <code>style.css</code>，提取主题名与主色生成同色系兼容主题。<br>
+        <span style="color:#b45309">说明：WP 主题是 PHP 模板，依赖 WordPress 运行环境与数据库，无法在静态站 1:1 直接运行；这里做的是「配色与品牌风格一键迁移」，布局沿用新页内置模板。</span>
+      </p>
       <div class="upload-zone" id="theme-drop">点击选择 ZIP 主题包，或拖拽到此处（≤ 4MB）<br><input type="file" id="theme-zip" accept=".zip,application/zip" hidden></div>
       <div class="actions"><button class="btn" id="theme-sample">下载示例主题包（暗夜极简）</button></div>
     </div>`;
@@ -772,7 +913,17 @@ async function viewThemes() {
     const t = card.dataset.t;
     if (t === state.siteCfg.data.theme) return toast('已在使用该主题');
     state.siteCfg.data.theme = t;
-    try { await saveSiteCfg('Switch theme to ' + t); toast('主题已切换，约 1 分钟后生效'); navigate('themes'); }
+    try {
+      await saveSiteCfg('Switch theme to ' + t);
+      toast('主题已保存，等待线上重建生效…');
+      navigate('themes');
+      let n = 0;
+      const timer = setInterval(async () => {
+        const l = await liveTheme();
+        if (l === t) { clearInterval(timer); toast('主题「' + themeLabel(t) + '」已在前台生效'); }
+        else if (++n > 18) { clearInterval(timer); toast('重建时间较长，请稍后刷新前台确认'); }
+      }, 8000);
+    }
     catch (e) { toast('切换失败：' + e.message); }
   }));
   const input = $('theme-zip'), zone = $('theme-drop');
@@ -785,8 +936,10 @@ async function viewThemes() {
     if (file.size > 4 * 1024 * 1024) return toast('主题包不能超过 4MB');
     zone.textContent = '正在解压并上传主题…';
     try {
-      const entry = await uploadThemeZip(file);
-      toast('主题「' + entry.name + '」已上传，点卡片即可切换');
+      const res = await uploadThemeZip(file);
+      toast(res.fromWp
+        ? '已识别 WordPress 主题「' + res.wpName + '」，按配色生成兼容主题「' + res.entry.name + '」，点卡片即可切换'
+        : '主题「' + res.entry.name + '」已上传，点卡片即可切换');
       navigate('themes');
     } catch (err) { toast('上传失败：' + err.message); zone.textContent = '点击选择 ZIP 主题包，或拖拽到此处（≤ 4MB）'; }
   }
@@ -795,6 +948,30 @@ async function viewThemes() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'xinpress-theme-midnight.zip'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.querySelectorAll('[data-p]').forEach((chip) => chip.addEventListener('click', () => {
+    const p = PALETTES[+chip.dataset.p];
+    document.querySelectorAll('[data-p]').forEach((x) => x.classList.remove('on'));
+    chip.classList.add('on');
+    $('pal-name').value = p.name;
+    $('pal-accent').value = p.accent; $('pal-text').value = p.text; $('pal-bg').value = p.bg;
+  }));
+  $('pal-apply').addEventListener('click', async () => {
+    const name = ($('pal-name').value || '').trim() || '我的主题';
+    const id = 'pal-' + Date.now().toString(36);
+    const p = { name, accent: $('pal-accent').value, text: $('pal-text').value, bg: $('pal-bg').value, surface: $('pal-bg').value === '#0f172a' ? '#1e293b' : '#f8fafc' };
+    try {
+      await api('/api/content/static/themes/' + id + '/theme.css', {
+        method: 'PUT', body: JSON.stringify({ content: makePaletteCss(id, p), message: 'Create palette theme ' + id })
+      });
+      const custom = state.siteCfg.data.custom_themes || [];
+      custom.push({ id, name, desc: '可视化配色主题', version: '1.0', source: 'palette', files: ['theme.css'] });
+      state.siteCfg.data.custom_themes = custom;
+      state.siteCfg.data.theme = id;
+      await saveSiteCfg('Apply palette theme ' + id);
+      toast('主题「' + name + '」已生成并应用，等待线上重建…');
+      navigate('themes');
+    } catch (e) { toast('生成失败：' + e.message); }
   });
 }
 window.__editCss = async (id) => {
@@ -878,6 +1055,22 @@ async function viewCategories() {
   });
 }
 
+/* 顶部导航栏编辑器（主站 + 单页落地） */
+const navRows = (key, items) => (items || []).map((x, i) => `<div class="ed-repeat-row" data-nav-row="${key}" data-i="${i}">
+  <input data-nav-label="${key}" value="${esc(x.label || '')}" placeholder="菜单名称">
+  <input data-nav-url="${key}" value="${esc(x.url || '')}" placeholder="链接地址，如 /posts/ 或 https://...">
+  <label class="nav-blank"><input type="checkbox" data-nav-blank="${key}" ${x.blank ? 'checked' : ''}> 新窗口</label>
+  <button type="button" class="btn btn-sm btn-danger" data-nav-del="${key}" data-i="${i}">删除</button>
+</div>`).join('');
+const navPanel = (key, title, items) => `<div class="panel"><h2>${title}</h2>
+  <div id="nav-${key}">${navRows(key, items)}</div>
+  <div class="actions" style="margin-top:8px"><button type="button" class="btn btn-sm" data-nav-add="${key}">+ 新增菜单项</button></div>
+</div>`;
+const collectNav = (key) => Array.from(document.querySelectorAll(`[data-nav-label="${key}"]`)).map((el, i) => ({
+  label: el.value.trim(), url: document.querySelector(`[data-nav-url="${key}"][data-i="${i}"]`)?.value.trim() || '',
+  blank: !!document.querySelector(`[data-nav-blank="${key}"][data-i="${i}"]`)?.checked
+})).filter((x) => x.label || x.url);
+
 /* ---------- 站点设置（含三套主题的图文替换） ---------- */
 async function viewSite() {
   const d = state.siteCfg.data;
@@ -894,6 +1087,16 @@ async function viewSite() {
       ${field('site.icp', 'ICP 备案号（可留空）', d.site.icp)}
       ${field('site.logo', 'Logo 图片 URL（可留空）', d.site.logo)}
       <p class="muted" style="margin:12px 0 0">分类在左侧「🗂 分类」中单独管理，支持自定义标题与 URL 路径。</p>
+    </div>
+    ${navPanel('main', '顶部导航栏 · 企业官网 / 个人博客', d.nav)}
+    ${navPanel('landing', '顶部导航栏 · 单页落地', d.landing?.nav)}
+    <div class="panel"><h2>文章评论区（Giscus · 与 blog.gaomeluo.com 一致）</h2>
+      <p class="muted" style="margin:0 0 12px">基于 GitHub Discussions 的免费评论系统，无需数据库。留空则关闭评论；客户可换成自己的仓库与 Discussion 分类。</p>
+      <label class="nav-blank" style="display:inline-flex;margin-bottom:10px"><input type="checkbox" data-k="comments.enabled" ${d.comments?.enabled ? 'checked' : ''}> 启用文章评论</label>
+      ${field('comments.repo', 'GitHub 仓库（owner/repo）', d.comments?.repo)}
+      ${field('comments.repoId', '仓库 ID（R_...）', d.comments?.repoId)}
+      <div class="form-row">${field('comments.category', 'Discussion 分类名', d.comments?.category)}${field('comments.categoryId', '分类 ID（DIC_...）', d.comments?.categoryId)}</div>
+      <div class="form-row">${field('comments.theme', '评论框主题（light / dark）', d.comments?.theme)}${field('comments.lang', '语言（zh-CN）', d.comments?.lang)}</div>
     </div>
     <div class="panel"><h2>企业官网主题内容（首页全部可自定义）</h2>
       <h3 style="font-size:13px;color:var(--accent);margin:18px 0 0">首屏</h3>
@@ -962,9 +1165,22 @@ async function viewSite() {
       ${field('landing.about.image', '关于区配图 URL', d.landing.about.image)}
       ${field('landing.contact.email', '联系邮箱', d.landing.contact.email)}
       ${field('landing.contact.note', '联系说明', d.landing.contact.note)}
+      <h3 style="font-size:13px;color:var(--accent);margin:18px 0 0">人像右侧 4 个社交按钮（按原站弧形顺序）</h3>
+      ${(d.landing.social || []).slice(0, 4).map((s, i) => `<div class="ed-repeat-row">
+        <input data-k="landing.social.${i}.label" value="${esc(s.label)}" placeholder="名称">
+        <input data-k="landing.social.${i}.url" value="${esc(s.url)}" placeholder="链接">
+        <select data-k="landing.social.${i}.icon"><option value="facebook" ${s.icon === 'facebook' ? 'selected' : ''}>Facebook</option><option value="github" ${s.icon === 'github' ? 'selected' : ''}>GitHub</option><option value="twitter" ${s.icon === 'twitter' ? 'selected' : ''}>X / Twitter</option><option value="linkedin" ${s.icon === 'linkedin' ? 'selected' : ''}>LinkedIn</option></select>
+      </div>`).join('')}
     </div>
     <div class="actions"><button class="btn btn-primary" id="site-save">保存全部设置</button></div>`;
-  const collect = () => document.querySelectorAll('[data-k]').forEach((el) => setPath(state.siteCfg.data, el.dataset.k, el.value));
+  const collect = () => {
+    document.querySelectorAll('[data-k]').forEach((el) => {
+      const v = el.type === 'checkbox' ? el.checked : el.value;
+      setPath(state.siteCfg.data, el.dataset.k, v);
+    });
+    state.siteCfg.data.nav = collectNav('main');
+    state.siteCfg.data.landing.nav = collectNav('landing');
+  };
   $('corp-add-stat').addEventListener('click', () => { collect(); state.siteCfg.data.corporate.stats.push({ num: '0', label: '新指标' }); viewSite(); });
   $('corp-add-feat').addEventListener('click', () => { collect(); state.siteCfg.data.corporate.features.push({ icon: '✦', title: '新功能', desc: '功能描述' }); viewSite(); });
   $('corp-stats').addEventListener('click', (e) => {
@@ -975,6 +1191,22 @@ async function viewSite() {
     const f = e.target.closest('[data-del-feat]');
     if (f) { collect(); state.siteCfg.data.corporate.features.splice(+f.dataset.delFeat, 1); viewSite(); }
   });
+  document.querySelectorAll('[data-nav-add]').forEach((b) => b.addEventListener('click', () => {
+    collect();
+    const key = b.dataset.navAdd;
+    const arr = key === 'main' ? state.siteCfg.data.nav : (state.siteCfg.data.landing.nav = state.siteCfg.data.landing.nav || []);
+    arr.push({ label: '新菜单', url: '/', blank: false });
+    viewSite();
+  }));
+  $('main').onclick = (e) => {
+    const del = e.target.closest('[data-nav-del]');
+    if (!del) return;
+    collect();
+    const key = del.dataset.navDel, i = +del.dataset.i;
+    if (key === 'main') state.siteCfg.data.nav.splice(i, 1);
+    else state.siteCfg.data.landing.nav.splice(i, 1);
+    viewSite();
+  };
   $('site-save').addEventListener('click', async () => {
     collect();
     try { await saveSiteCfg('Update site settings'); toast('设置已保存，约 1 分钟后生效'); }
