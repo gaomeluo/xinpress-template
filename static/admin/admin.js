@@ -124,7 +124,7 @@ async function navigate(view) {
       dashboard: viewDashboard, posts: () => viewList('posts'), pages: () => viewList('pages'),
       'new-post': () => viewEditor(state.newDir || 'posts', null), categories: viewCategories,
       media: viewMedia, themes: viewThemes,
-      site: viewSite, migrate: viewMigrate, settings: viewSettings
+      site: viewSite, migrate: viewMigrate, update: viewUpdate, settings: viewSettings
     };
     await (views[view] || viewDashboard)();
   } catch (e) { main.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
@@ -1263,6 +1263,67 @@ async function viewMigrate() {
         </tbody></table></div>`;
       toast('迁移完成');
     } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  });
+}
+
+/* ---------- 无损系统更新 ---------- */
+async function viewUpdate() {
+  const d = await api('/api/update');
+  const ro = !!state.status.readOnly;
+  const canUpdate = !ro && (d.hasUpdate || d.inProgress);
+  const notice = state.updNotice || '';
+  state.updNotice = '';
+  $('main').innerHTML = `
+    <h1>系统更新</h1>
+    <div class="panel">
+      <h2>新页 XinPress 版本</h2>
+      <p class="muted" style="margin:0 0 14px">一键同步官方最新程序文件。更新<strong>只覆盖系统代码</strong>，您的文章、页面、站点设置、分类、上传图片与自定义主题均完好保留。</p>
+      <div class="upd-grid">
+        <div class="upd-card"><div class="l">当前版本</div><div class="n">v${esc(d.current)}</div></div>
+        <div class="upd-card"><div class="l">最新版本</div><div class="n">v${esc(d.latest)}</div></div>
+        <div class="upd-card"><div class="l">发布日期</div><div class="n" style="font-size:15px">${esc(d.released || '—')}</div></div>
+      </div>
+      <div id="upd-status" class="upd-status ${d.hasUpdate && !notice ? 'has' : 'ok'}">
+        ${notice ? esc(notice) : d.inProgress ? '上次更新未完成，点击继续同步。' : d.hasUpdate ? '发现新版本，可一键无损升级。' : '当前已是最新版本 ✓'}
+      </div>
+      <div id="upd-progress" class="upd-progress" hidden><div id="upd-bar" class="upd-bar"></div><span id="upd-txt"></span></div>
+      <div class="actions">
+        ${canUpdate ? '<button class="btn btn-primary" id="upd-run">' + (d.inProgress ? '继续更新' : '立即更新到 v' + esc(d.latest)) + '</button>' : ''}
+        <button class="btn" id="upd-check">检查更新</button>
+      </div>
+      <p class="muted" style="margin:12px 0 0;font-size:12px">上游模板：<code>${esc(d.upstream)}</code> · 受保护目录：<code>data/site.json</code>、<code>content/</code>、<code>static/uploads/</code>、<code>static/themes/</code>、<code>wrangler.toml</code></p>
+    </div>
+    ${(d.changelog || []).length ? `<div class="panel"><h2>v${esc(d.latest)} 更新日志</h2><ul class="upd-log">${d.changelog.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+    <div class="panel"><h2>更新说明</h2>
+      <p class="muted" style="margin:0">更新提交到您自己的 GitHub 仓库后，Cloudflare Pages 会自动重建并上线（约 1 分钟）。若您手动修改过系统模板文件，升级将恢复为官方版本；站点设置文章内容不受影响。</p>
+    </div>`;
+
+  const setStatus = (msg, cls = 'ok') => { const el = $('upd-status'); if (el) { el.textContent = msg; el.className = 'upd-status ' + cls; } };
+  const setProgress = (done, total) => {
+    const box = $('upd-progress'); if (!box) return;
+    box.hidden = false;
+    $('upd-bar').style.width = Math.round(done / Math.max(total, 1) * 100) + '%';
+    $('upd-txt').textContent = `正在同步系统文件 ${done} / ${total}`;
+  };
+  $('upd-check').addEventListener('click', () => viewUpdate());
+  const run = $('upd-run');
+  if (run) run.addEventListener('click', async () => {
+    run.disabled = true; run.textContent = '正在更新…';
+    try {
+      let res = await api('/api/update', { method: 'POST', body: JSON.stringify({ action: 'start' }) });
+      while (res && !res.done) {
+        setProgress(res.progress.done, res.progress.total);
+        res = await api('/api/update', { method: 'POST', body: JSON.stringify({ action: 'continue' }) });
+      }
+      state.updNotice = res?.upToDate ? '当前已是最新版本，无需更新'
+        : `升级成功：v${res.version}（${(res.updated || []).length} 个文件更新，${(res.deleted || []).length} 个旧文件清理），约 1 分钟后自动生效，内容与设置未受影响`;
+      toast('系统更新完成，内容与设置未受影响');
+      await viewUpdate();
+    } catch (e) {
+      setStatus('更新失败：' + e.message, 'has');
+      toast('更新失败：' + e.message);
+      run.disabled = false; run.textContent = '重试更新';
+    }
   });
 }
 

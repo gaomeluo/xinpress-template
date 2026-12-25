@@ -269,3 +269,18 @@ body.readonly input:not([disabled]),body.readonly textarea:not([disabled]),body.
 .palette-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:12.5px;color:#334155;cursor:pointer;transition:.15s}
 .palette-chip i{width:14px;height:14px;border-radius:50%;display:inline-block}
 .palette-chip.on,.palette-chip:hover{border-color:var(--accent);background:#eff6ff;color:var(--accent)}
+
+/* 无损系统更新面板 */
+.upd-grid{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}
+.upd-card{flex:1;min-width:130px;background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.upd-card .l{font-size:12px;color:var(--muted)}
+.upd-card .n{font-size:24px;font-weight:800;color:var(--accent);margin-top:4px}
+.upd-status{padding:11px 14px;border-radius:8px;font-size:13px;margin-bottom:14px}
+.upd-status.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+.upd-status.has{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.upd-progress{margin-bottom:14px}
+.upd-progress[hidden]{display:none!important}
+.upd-bar{height:8px;background:var(--accent);width:0;border-radius:99px;transition:width .25s}
+#upd-txt{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.upd-log{margin:0;padding-left:20px;color:#334155;font-size:13px;line-height:1.9}
+body.readonly #upd-run{display:none!important}
