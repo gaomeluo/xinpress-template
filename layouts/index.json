@@ -1,0 +1,7 @@
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{"posts":[
+{{- range $i, $p := $posts -}}
+{{- if $i}},{{ end -}}
+{"title":{{ $p.Title | jsonify }},"url":{{ $p.RelPermalink | jsonify }},"summary":{{ ($p.Summary | plainify | replaceRE `\s+` " ") | jsonify }},"content":{{ ($p.Plain | replaceRE `\s+` " " | truncate 2000) | jsonify }},"categories":{{ ($p.Params.categories | default (slice)) | jsonify }},"tags":{{ ($p.Params.tags | default (slice)) | jsonify }},"date":{{ ($p.Date.Format "2006-01-02") | jsonify }}}
+{{- end -}}
+]}
