@@ -25,7 +25,9 @@
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
   {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
+  <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
+  {{ with $cfg.site.analytics }}<script async src="https://inurl.link/track.js" data-site="{{ . }}"></script>{{ end }}
 </head>
 <body data-theme="{{ $theme }}"{{ if not $builtin }} data-custom-theme="1"{{ end }}{{ if $isPreview }} data-preview="1"{{ end }}>
   {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $baseTheme) . }}{{ end }}
@@ -63,22 +65,14 @@
   </script>
   {{ end }}
   <script>
-  /* 演示站：站内链接新窗口打开方便对比预览；标准系统：仅站外链接新窗口打开 */
+  /* 与么罗博客一致：全站链接默认新窗口打开（#锚点与 javascript:/mailto:/tel: 除外） */
   (function(){
-    var demo = {{ if $demo }}true{{ else }}false{{ end }};
-    var host = location.hostname;
-    function external(h){
-      if (!/^https?:\/\//i.test(h)) return false;
-      try { return new URL(h, location.href).hostname !== host; } catch (_) { return false; }
-    }
     function apply(){
       document.querySelectorAll('a[href]').forEach(function(a){
         var h = a.getAttribute('href') || '';
-        if (a.target || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
-        if (demo || external(h)) {
-          a.target = '_blank';
-          a.rel = ((a.rel || '') + ' noopener').trim();
-        }
+        if (a.hasAttribute('target') || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+        a.target = '_blank';
+        a.rel = ((a.rel || '').replace(/\bnoopener\b|\bnoreferrer\b/g, '') + ' noopener noreferrer').replace(/^\s+|\s+$/g, '');
       });
     }
     apply();
