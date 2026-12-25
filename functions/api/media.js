@@ -1,4 +1,4 @@
-import { requireWrite } from '../_lib/auth.js';
+import { requireWrite, json } from '../_lib/auth.js';
 import { getFile, putFile } from '../_lib/github.js';
 
 const MIME_EXT = {
@@ -23,5 +23,6 @@ export async function onRequest({ request, env }) {
   const path = 'static/uploads/' + name.replace(/[^a-zA-Z0-9._-]/g, '') + '.' + ext;
   const r = await putFile(env, path, b64, 'Upload ' + path);
   if (!r.ok) return json({ error: '上传失败', detail: r.data }, r.status);
-  return json({ ok: true, url: '/' + path, path });
+  // Hugo 会把 static/ 下的文件映射到站点根，例如 static/uploads/a.png -> /uploads/a.png
+  return json({ ok: true, url: '/' + path.replace(/^static\//, ''), path });
 }
