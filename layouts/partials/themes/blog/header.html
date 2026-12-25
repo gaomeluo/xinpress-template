@@ -3,11 +3,11 @@
   <div class="container nav">
     <a class="logo blog-logo" href="/">
       {{ with $cfg.blog.avatar }}<img class="avatar-sm" src="{{ . }}" alt="">{{ else }}<span class="blog-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>{{ end }}
-      <span>{{ $cfg.blog.author }}<small>的博客</small></span>
+      <span>{{ $cfg.blog.author }}<small>博客</small></span>
     </a>
     <nav class="nav-links">
-      {{ range $cfg.nav }}<a href="{{ .url }}">{{ .label }}</a>{{ end }}
-      <a class="blog-write" href="/admin/">写文章</a>
+      {{ range $cfg.nav }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}
+      <a class="blog-write" href="/admin/" target="_blank" rel="noopener">写文章</a>
     </nav>
     <button class="nav-toggle" aria-label="菜单" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
   </div>

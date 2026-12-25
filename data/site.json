@@ -92,7 +92,7 @@
     }
   },
   "blog": {
-    "author": "李小新",
+    "author": "新页",
     "bio": "记录技术、折腾与日常，偶尔写点关于 AI、NAS 和独立建站的东西。",
     "avatar": "",
     "social": [
@@ -107,40 +107,43 @@
     ]
   },
   "landing": {
-    "logo": "/lxx/assets/images/logo/logo.png",
     "hero": {
       "greeting": "大家好！",
       "name_prefix": "我是",
-      "name": "李小新",
-      "intro": "光山居士，本名李新，90 后，河南光山人，国内资深 SEO、网络营销实战专家、阿里云社区版主、多平台专栏创作者、资深站长与电商运营顾问！",
-      "avatar": "/lxx/assets/images/portrait/portrait-hero.png",
-      "button_text": "我的百科",
-      "button_url": "https://www.baike.com/wikiid/320094457541937339"
+      "name": "新页",
+      "intro": "一名热爱折腾的独立开发者，专注 AI、NAS 与轻量建站。",
+      "avatar": "/lxx/assets/images/portrait/portrait-hero.webp",
+      "button_text": "联系我",
+      "button_url": "#contact"
     },
     "about": {
       "title": "关于我",
-      "subtitle": "李新,字小新,号:光山居士，大家都喜欢叫我小新。",
-      "body": "本人于庚午年8月出生于河南光山县，长173cm左右，略宽，各部分零件齐全，已经运行了三十多年，属质量信得过产品。该“产品”手续齐全，无限期包退包换。\n\n我，不装、不做、不文艺、不清新。举世皆淫我独清，举世皆荡我独纯。面朝大海，心暖花开！\n\n温馨提示：如果想来勾搭我的就免了，本人已婚，并于承灏元年喜得一子！",
-      "image": "/lxx/assets/images/portrait/lixin-11.jpg"
+      "body": "从一个写博客的人，到做工具给更多人用。相信简单的东西更有生命力，也相信每个人都应该拥有属于自己的网络角落。",
+      "image": "/lxx/assets/images/portrait/lixin-11.webp"
     },
     "timeline": [
       {
         "era": "高中时代",
-        "desc": "毕业于光山县文殊高级中学。"
+        "desc": "第一次接触电脑，对着命令行敲出第一行 Hello World。"
       },
       {
         "era": "大学时代",
-        "desc": "毕业于河南财经政法大学。"
+        "desc": "学会了建站、写后端，也认识了后来一直陪着走的朋友。"
       },
       {
         "era": "社会时代",
-        "desc": "走出校园踏入社会，读书与谋生是两种截然不同的修行。"
+        "desc": "把兴趣变成职业，做过运维、开发，也带过团队。"
+      },
+      {
+        "era": "创业时代",
+        "desc": "开始做自己的产品，把踩过的坑变成别人脚下的路。"
       }
     ],
     "contact": {
       "title": "保持联系",
       "email": "hello@example.com",
       "note": "欢迎交流 AI、建站与一切有趣的想法。"
-    }
+    },
+    "logo": "/lxx/assets/images/logo/logo.png"
   }
 }

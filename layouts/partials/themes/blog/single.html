@@ -1,0 +1,36 @@
+{{- $cfg := .Site.Data.site -}}
+<div class="container blog-layout article-layout list-page">
+  <div class="blog-main article-main">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="/" target="_blank" rel="noopener">首页</a><span>/</span>
+      <a href="/posts/" target="_blank" rel="noopener">文章</a>
+      {{ with index .Params.categories 0 }}{{ with $.Site.GetPage (printf "/categories/%s" (. | urlize)) }}<span>/</span><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ end }}{{ end }}
+    </nav>
+    <article class="article">
+      <div class="article-head">
+        <h1>{{ .Title }}</h1>
+        <div class="meta">
+          <time>{{ .Date.Format "2006-01-02" }}</time>
+          {{ range .Params.categories }}{{ with $.Site.GetPage (printf "/categories/%s" (. | urlize)) }}<a class="tag" href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ end }}{{ end }}
+          {{ range .Params.tags }}{{ with $.Site.GetPage (printf "/tags/%s" (. | urlize)) }}<a class="tag muted" href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ end }}{{ end }}
+          <span class="view-count" title="浏览量">👁 浏览量 <b id="xp-views" data-base="{{ .Params.views | default 0 }}">—</b></span>
+        </div>
+      </div>
+      {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="" loading="lazy">{{ end }}
+      <div class="content">{{ .Content }}</div>
+      <div class="article-tags">
+        {{ range .Params.tags }}{{ with $.Site.GetPage (printf "/tags/%s" (. | urlize)) }}<a class="tag" href="{{ .RelPermalink }}" target="_blank" rel="noopener"># {{ .Title }}</a>{{ end }}{{ end }}
+      </div>
+      <div class="article-foot">
+        <a href="/admin/" target="_blank" rel="noopener">✎ 在后台编辑此文</a>
+        <span>用新页 XinPress 搭建</span>
+      </div>
+    </article>
+    <nav class="post-neighbor" aria-label="上下篇">
+      {{ with .PrevInSection }}<a class="nb" href="{{ .RelPermalink }}" target="_blank" rel="noopener"><small>← 上一篇</small><b>{{ .Title }}</b></a>{{ else }}<span></span>{{ end }}
+      {{ with .NextInSection }}<a class="nb nb-next" href="{{ .RelPermalink }}" target="_blank" rel="noopener"><small>下一篇 →</small><b>{{ .Title }}</b></a>{{ end }}
+    </nav>
+  </div>
+  {{ partial "aside.html" . }}
+</div>
+{{ partial "views-script.html" . }}

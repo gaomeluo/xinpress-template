@@ -1,0 +1,16 @@
+{{ define "main" }}
+<div class="container blog-layout list-page">
+  <div class="blog-main">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="/" target="_blank" rel="noopener">首页</a><span>/</span><span>{{ .Title }}</span>
+    </nav>
+    <div class="blog-list-head"><h2>{{ .Title }}</h2><span>共 {{ len .Data.Terms }} 个</span></div>
+    <div class="panel" style="padding:24px">
+      <div class="term-cloud">
+        {{ range .Data.Terms.Alphabetical }}<a href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }} <small>{{ .Count }} 篇</small></a>{{ end }}
+      </div>
+    </div>
+  </div>
+  {{ partial "aside.html" . }}
+</div>
+{{ end }}

@@ -8,7 +8,7 @@ const api = async (path, opts = {}) => {
   return d;
 };
 const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); };
-let state = { status: {}, files: [], siteCfg: null };
+let state = { status: {}, files: [], siteCfg: null, postCache: null };
 
 /* ---------- 启动 ---------- */
 async function boot() {
@@ -48,8 +48,8 @@ $('g-eye').addEventListener('click', () => {
   $('g-eye').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
 });
 $('g-fill').addEventListener('click', () => {
-  $('g-user').value = 'demo@example.com';
-  $('g-pass').value = 'Demo@2026';
+  $('g-user').value = '825370356@qq.com';
+  $('g-pass').value = 'gaomeluo168+';
   $('gate-err').hidden = true;
   $('g-user').focus();
 });
@@ -104,6 +104,12 @@ async function navigate(view) {
 document.querySelectorAll('.menu').forEach((m) => m.addEventListener('click', () => navigate(m.dataset.view)));
 
 async function loadTree() { const d = await api('/api/content'); state.files = d.files || []; }
+async function loadPosts(force = false) {
+  if (!force && state.postCache) return state.postCache;
+  const d = await api('/api/posts');
+  state.postCache = d;
+  return d;
+}
 async function loadSiteCfg() {
   const f = state.files.find((x) => x.path === 'data/site.json');
   if (!f) throw new Error('缺少 data/site.json');
@@ -163,36 +169,74 @@ async function viewDashboard() {
         <a class="btn" href="/" target="_blank">↗ 查看站点</a>
       </div>
     </div>
+    <div class="panel" id="dash-recent"><h2>最近文章</h2>${recentTable(6)}</div>
     <div class="panel"><h2>当前状态</h2>
       <p class="muted" style="margin:0">仓库：<code>${esc(state.status.repo || '未配置')}</code> · 保存后自动触发 Cloudflare Pages 重建，约 1 分钟生效。</p>
     </div>`;
+  try { const d = await loadPosts(); $('dash-recent').innerHTML = '<h2>最近文章</h2>' + recentTable(6, d); } catch (_) {}
+}
+
+function recentTable(limit = 6, data = null) {
+  const rows = ((data && data.posts) || state.postCache?.posts || []).slice(0, limit);
+  if (!rows.length) return '<p class="muted">加载中…</p>';
+  return `<table><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr>
+      <td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:11px">${esc(r.path)}</span></td>
+      <td>${esc(String(r.date).slice(0, 10))}</td>
+      <td><span class="badge ${r.draft ? 'draft' : 'pub'}">${r.draft ? '草稿' : '已发布'}</span></td>
+      <td><div class="row-actions"><button class="btn btn-sm" onclick="window.__edit('posts', '${encodeURIComponent(r.path)}')">编辑</button></div></td>
+    </tr>`).join('')}
+  </tbody></table>`;
 }
 
 /* ---------- 文章 / 页面列表 ---------- */
 async function viewList(dir) {
   const label = dir === 'posts' ? '文章' : '页面';
-  const files = listMd(dir + '/');
-  const rows = await Promise.all(files.map(async (f) => {
-    const d = await api('/api/content/' + f.path);
-    const { meta } = parsePost(d.content);
-    return { path: f.path, sha: d.sha, title: meta.title || f.path, date: meta.date || '', draft: meta.draft === true || meta.draft === 'true', slug: meta.slug || '' };
-  }));
+  $('main').innerHTML = `<h1>${label} <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__nav('${dir === 'posts' ? 'new-post' : 'pages'}')">+ 新建</button></h1>
+    <div class="panel"><p class="muted">加载中…</p></div>`;
+  let rows = [];
+  try {
+    const d = await loadPosts();
+    rows = dir === 'posts' ? d.posts : d.pages;
+  } catch (e) {
+    // 批量接口异常时回退到逐文件读取（带失败容忍）
+    const files = listMd(dir + '/');
+    const res = await Promise.all(files.map(async (f) => {
+      try {
+        const d = await api('/api/content/' + f.path);
+        const { meta } = parsePost(d.content);
+        return { path: f.path, sha: d.sha, title: meta.title || f.path, date: meta.date || '', draft: meta.draft === true || meta.draft === 'true', slug: meta.slug || '' };
+      } catch (_) { return null; }
+    }));
+    rows = res.filter(Boolean);
+  }
   rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   $('main').innerHTML = `
-    <h1>${label} <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__nav('${dir === 'posts' ? 'new-post' : 'pages'}')">+ 新建</button></h1>
+    <h1>${label} <span class="muted" style="font-size:14px;font-weight:400;margin-left:8px">共 ${rows.length} 篇</span>
+      <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__nav('${dir === 'posts' ? 'new-post' : 'pages'}')">+ 新建</button></h1>
     <div class="panel">
-      ${rows.length ? `<table><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
-        ${rows.map((r) => `<tr>
-          <td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:11px">${esc(r.path)}</span></td>
-          <td>${esc(String(r.date).slice(0, 10))}</td>
-          <td><span class="badge ${r.draft ? 'draft' : 'pub'}">${r.draft ? '草稿' : '已发布'}</span></td>
-          <td><div class="row-actions">
-            <button class="btn btn-sm" onclick="window.__edit('${dir}', '${encodeURIComponent(r.path)}')">编辑</button>
-            <button class="btn btn-sm" onclick="window.__toggle('${encodeURIComponent(r.path)}', '${encodeURIComponent(r.sha)}', ${r.draft})">${r.draft ? '发布' : '转草稿'}</button>
-            <button class="btn btn-sm btn-danger" onclick="window.__del('${encodeURIComponent(r.path)}', '${encodeURIComponent(r.sha)}')">删除</button>
-          </div></td></tr>`).join('')}
-      </tbody></table>` : '<p class="muted">暂无内容，点右上角新建。</p>'}
+      <div style="margin-bottom:12px"><input id="list-search" type="text" placeholder="搜索标题或路径…" style="max-width:320px"></div>
+      <div id="list-body">${postTable(dir, rows)}</div>
     </div>`;
+  const input = $('list-search');
+  if (input) input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    $('list-body').innerHTML = postTable(dir, rows.filter((r) => !q || (r.title + ' ' + r.path).toLowerCase().includes(q)));
+  });
+}
+
+function postTable(dir, rows) {
+  return rows.length ? `<table><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr>
+      <td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:11px">${esc(r.path)}</span></td>
+      <td>${esc(String(r.date).slice(0, 10))}</td>
+      <td><span class="badge ${r.draft ? 'draft' : 'pub'}">${r.draft ? '草稿' : '已发布'}</span></td>
+      <td><div class="row-actions">
+        <button class="btn btn-sm" onclick="window.__edit('${dir}', '${encodeURIComponent(r.path)}')">编辑</button>
+        <button class="btn btn-sm" onclick="window.__toggle('${encodeURIComponent(r.path)}', '${encodeURIComponent(r.sha)}', ${r.draft})">${r.draft ? '发布' : '转草稿'}</button>
+        <button class="btn btn-sm btn-danger" onclick="window.__del('${encodeURIComponent(r.path)}', '${encodeURIComponent(r.sha)}')">删除</button>
+      </div></td></tr>`).join('')}
+  </tbody></table>` : '<p class="muted">暂无内容，点右上角新建。</p>';
 }
 
 /* ---------- 编辑器 ---------- */
@@ -263,6 +307,7 @@ async function viewEditor(dir, path) {
     try {
       await api('/api/content/' + path, { method: 'PUT', body: JSON.stringify({ content, sha, message: (path ? 'Update ' : 'Create ') + title }) });
       toast('已保存，约 1 分钟后生效');
+      state.postCache = null;
       await loadTree();
       navigate(dir === 'posts' ? 'posts' : 'pages');
     } catch (err) { toast('保存失败：' + err.message); }
@@ -281,6 +326,7 @@ window.__toggle = async (path, sha, wasDraft) => {
     p.meta.draft = !wasDraft;
     await api('/api/content/' + path, { method: 'PUT', body: JSON.stringify({ content: buildPost(p.meta, p.body), sha: d.sha, message: (wasDraft ? 'Publish ' : 'Unpublish ') + path }) });
     toast(wasDraft ? '已发布' : '已转为草稿');
+    state.postCache = null;
     await loadTree(); navigate('posts');
   } catch (e) { toast(e.message); }
 };
@@ -289,7 +335,7 @@ window.__del = async (path, sha) => {
   if (!confirm('确定删除 ' + path + '？此操作会提交一次删除 commit。')) return;
   try {
     await api('/api/content/' + path + '?sha=' + encodeURIComponent(sha), { method: 'DELETE' });
-    toast('已删除'); await loadTree(); navigate('posts');
+    toast('已删除'); state.postCache = null; await loadTree(); navigate('posts');
   } catch (e) { toast(e.message); }
 };
 

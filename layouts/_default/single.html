@@ -1,16 +1,6 @@
 {{ define "main" }}
-<div class="container article-wrap">
-  <article class="article">
-    <div class="article-head">
-      <h1>{{ .Title }}</h1>
-      <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>
-        {{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}
-        {{ range .Params.tags }}<span class="tag muted">{{ . }}</span>{{ end }}
-      </div>
-    </div>
-    {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="">{{ end }}
-    <div class="content">{{ .Content }}</div>
-    <div class="article-foot"><a href="/admin/">✎ 在后台编辑此文</a></div>
-  </article>
-</div>
+{{- $cfg := .Site.Data.site -}}
+{{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
+{{- if eq $theme "landing" }}{{ $theme = "blog" }}{{ end -}}
+{{ partial (printf "themes/%s/single.html" $theme) . }}
 {{ end }}

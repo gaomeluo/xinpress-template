@@ -20,8 +20,14 @@
 <style>
 html,body{overflow-x:hidden!important}
 img{max-width:100%!important;height:auto}
-.hero-portrait,.hero-portrait .image,.video-card,.video-info-display-wrapper{overflow:hidden}
+.video-card,.video-info-display-wrapper{overflow:hidden}
+.hero-portrait,.hero-portrait .image{overflow:visible!important}
 .hero-portrait img,.video-card img{display:block;max-width:100%!important;height:auto!important;object-fit:contain!important}
+/* 人像右侧社交按钮：独立于人像容器，纵向完整显示 4 个，不被裁切 */
+.hero-social{position:absolute;right:28px;top:26%;z-index:20;display:flex;flex-direction:column;gap:14px}
+.hero-social a{display:block;width:46px;height:46px;line-height:44px;text-align:center;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:#252734;color:#fff;font-size:19px;transition:.2s;text-decoration:none}
+.hero-social a:hover{background:#fff;color:#252734;border-color:#fff}
+@media(max-width:991px){.hero-social{right:14px;top:22%;gap:10px}.hero-social a{width:38px;height:38px;line-height:36px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -172,8 +178,13 @@ img{max-width:100%!important;height:auto}
       <div class="hero-portrait">
         <div class="image"><img class="img-fluid" src="{{ .Site.Data.site.landing.hero.avatar | default "/lxx/assets/images/portrait/portrait-hero.webp" }}" alt="{{ .Site.Data.site.landing.hero.name }}" fetchpriority="high" decoding="async">
           <div class="image-half-round-shape"></div>
-          <div class="social-link"><a href="https://www.facebook.com/gaomeluo" target="_blank" ><i class="icofont-facebook"></i></a><a href="https://github.com/gaomeluo" target="_blank" ><i class="icofont-github"></i></a><a href="https://x.com/lixiaoxin_com" target="_blank" ><i class="icofont-twitter"></i></a><a href="https://www.linkedin.com/in/ilixin/" target="_blank" ><i class="icofont-linkedin"></i></a></div>
         </div>
+      </div>
+      <div class="hero-social" aria-label="社交媒体">
+        <a href="https://www.facebook.com/gaomeluo" target="_blank" rel="noopener" title="Facebook"><i class="icofont-facebook"></i></a>
+        <a href="https://github.com/gaomeluo" target="_blank" rel="noopener" title="GitHub"><i class="icofont-github"></i></a>
+        <a href="https://x.com/lixiaoxin_com" target="_blank" rel="noopener" title="X"><i class="icofont-twitter"></i></a>
+        <a href="https://www.linkedin.com/in/ilixin/" target="_blank" rel="noopener" title="LinkedIn"><i class="icofont-linkedin"></i></a>
       </div>
     </div>
   </div>
@@ -190,14 +201,10 @@ img{max-width:100%!important;height:auto}
             <div class="col-xl-6 col-lg-6 col-md-8 offset-md-2 offset-lg-0 offset-xl-1">
               <div class="video-info-content">
                 <!--<h2 class="title">关于我</h2>-->
-                <h4 class="sub-title">李新,字小新,号:光山居士</br>大家都喜欢叫我小新。</h4>
-                <p>本人于庚午年8月出生于河南光山县，长173cm左右，略宽，各部分零件齐全，已经运行了三十多年，属质量信得过产品。该“产品”手续齐全，无限期包退包换。
+                <h4 class="sub-title">新页 XinPress · 把内容掌控权交还给你自己</h4>
+                <p>一个免数据库、带后台、一键部署的开源静态站方案。
 
-
-我，不装、不做、不文艺、不清新。举世皆淫我独清，举世皆荡我独纯。面朝大海，心暖花开！
-</br>
-
-温馨提示：如果想来勾搭我的就免了，本人已婚，并于承灏元年喜得一子！</p>
+文章存在你自己的 GitHub 仓库，浏览器里像 WordPress 一样写作，保存即自动发布。企业官网、个人博客、单页落地三套主题随时切换，图文自由替换，轻松拥有属于自己的网络角落。</p>
               </div>
             </div>
           </div>
@@ -344,5 +351,14 @@ img{max-width:100%!important;height:auto}
 	<!-- Global Vendor,plugins JS --><!-- Vendor JS -->
 	<script defer src="/lxx/assets/js/vendor/bootstrap.bundle.min.js"></script>
 <script defer src="/lxx/assets/js/main.js"></script>
+<script>
+(function(){
+  document.querySelectorAll('a[href]').forEach(function(a){
+    var h=a.getAttribute('href')||'';
+    if(a.target||h.charAt(0)==='#'||/^(javascript|mailto|tel):/i.test(h)) return;
+    a.target='_blank'; a.rel=((a.rel||'')+' noopener').trim();
+  });
+})();
+</script>
 </body>
 </html>

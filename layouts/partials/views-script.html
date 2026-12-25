@@ -1,0 +1,31 @@
+<script>
+(function(){
+  var el = document.getElementById('xp-views');
+  if (!el) return;
+  var path = location.pathname;
+  var day = new Date().toISOString().slice(0,10);
+  var key = 'xp_views:' + path;
+  var base = Math.max(0, Number(el.getAttribute('data-base')) || 0);
+  var st = { day: day, n: base };
+  try { var raw = JSON.parse(localStorage.getItem(key) || 'null'); if (raw && raw.day === day) st = { day: day, n: Math.max(base, Number(raw.n) || 0) }; } catch (e) {}
+  var seen = false;
+  try { seen = sessionStorage.getItem(key) === day; } catch (e) {}
+  function show(n) {
+    st.n = Math.max(st.n, Number(n) || 0);
+    el.textContent = st.n;
+    try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) {}
+  }
+  show(st.n);
+  var api = '/api/views?path=' + encodeURIComponent(path);
+  fetch(api, { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+    show(Math.max(base, d.views || 0, st.n));
+    if (seen) return;
+    return fetch(api, { method: 'POST', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d2){
+      show(Math.max((d2.views || 0), st.n + 1));
+      try { sessionStorage.setItem(key, day); } catch (e) {}
+    });
+  }).catch(function(){
+    if (!seen) { show(st.n + 1); try { sessionStorage.setItem(key, day); } catch (e) {} }
+  });
+})();
+</script>

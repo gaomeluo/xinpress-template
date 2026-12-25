@@ -1,0 +1,41 @@
+{{ define "main" }}
+{{- $cfg := .Site.Data.site -}}
+{{- $pager := .Paginate .Pages 12 -}}
+{{- $total := .Pages | len -}}
+<div class="container blog-layout list-page">
+  <div class="blog-main">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="/" target="_blank" rel="noopener">首页</a><span>/</span>
+      <a href="{{ printf "/%s/" .Data.Plural | relURL }}" target="_blank" rel="noopener">{{ .Data.Plural | title }}</a><span>/</span>
+      <span>{{ .Title }}</span>
+    </nav>
+    <div class="blog-list-head"><h2>{{ .Data.Singular | title }}：{{ .Title }}</h2><span>共 {{ $total }} 篇</span></div>
+    <div class="blog-list">
+      {{ range $pager.Pages }}
+      {{- $img := .Params.cover | default "" -}}
+      {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
+      {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+      <article class="post-item">
+        <a class="post-thumb" href="{{ .RelPermalink }}" target="_blank" rel="noopener" aria-hidden="true">
+          {{ with $img }}<img src="{{ . }}" alt="" loading="lazy">{{ else }}<span>✎</span>{{ end }}
+        </a>
+        <div class="post-info">
+          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}</div>
+          <h2 class="post-title"><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a></h2>
+          <p class="excerpt">{{ $sum | truncate 120 }}</p>
+          <a class="more" href="{{ .RelPermalink }}" target="_blank" rel="noopener">阅读全文 <span>→</span></a>
+        </div>
+      </article>
+      {{ else }}<p class="muted">该分类下暂无文章。</p>{{ end }}
+    </div>
+    {{ if gt $pager.TotalPages 1 }}
+    <div class="pagination">
+      {{ with $pager.Prev }}<a href="{{ .URL }}">← 上一页</a>{{ end }}
+      <span class="current">{{ $pager.PageNumber }} / {{ $pager.TotalPages }}</span>
+      {{ with $pager.Next }}<a href="{{ .URL }}">下一页 →</a>{{ end }}
+    </div>
+    {{ end }}
+  </div>
+  {{ partial "aside.html" . }}
+</div>
+{{ end }}

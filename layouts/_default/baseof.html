@@ -8,13 +8,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
-  <link rel="stylesheet" href="/css/base.css?v=20261225e">
+  <link rel="stylesheet" href="/css/base.css?v=20261225f">
   {{ if $isPreview }}
-  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225e">
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225e">
-  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225e">
+  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225f">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225f">
+  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225f">
   {{ else }}
-  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225e">
+  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225f">
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
@@ -39,7 +39,7 @@
     box.className = 'demo-theme-nav';
     var html = '<span class="demo-theme-label">模板预览</span>';
     items.forEach(function(it){
-      html += '<a href="'+it.href+'"'+(it.t===cur?' class="on"':'')+'>'+it.label+'</a>';
+      html += '<a href="'+it.href+'" target="_blank" rel="noopener"'+(it.t===cur?' class="on"':'')+'>'+it.label+'</a>';
     });
     box.innerHTML = html;
     var nav = document.querySelector('.nav-links');
@@ -49,6 +49,22 @@
       box.classList.add('floating');
       document.body.appendChild(box);
     }
+  })();
+  </script>
+  <script>
+  /* 站内尽数新窗口打开（锚点、脚本链接除外） */
+  (function(){
+    function apply(){
+      document.querySelectorAll('a[href]').forEach(function(a){
+        var h = a.getAttribute('href') || '';
+        if (a.target || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+        a.target = '_blank';
+        a.rel = ((a.rel || '') + ' noopener').trim();
+      });
+    }
+    apply();
+    document.addEventListener('DOMContentLoaded', apply);
+    setTimeout(apply, 300);
   })();
   </script>
   {{ end }}

@@ -1,5 +1,10 @@
 import { isAuthed, json, unauthorized } from '../../_lib/auth.js';
 import { getFile, putFile, deleteFile, listTree } from '../../_lib/github.js';
+import { postsCacheKey } from '../posts.js';
+
+const bustCache = async (env) => {
+  try { if (env.XINPRESS_KV) await env.XINPRESS_KV.delete(postsCacheKey(env)); } catch (_) {}
+};
 
 const ALLOW_PREFIX = ['content/', 'data/', 'static/uploads/'];
 const safePath = (p) => {
@@ -46,6 +51,7 @@ export async function onRequest({ request, env }) {
     const b64 = btoa(bin);
     const r = await putFile(env, p, b64, body.message || 'Update ' + p, body.sha || undefined);
     if (!r.ok) return json({ error: '保存失败', detail: r.data }, r.status);
+    await bustCache(env);
     return json({ ok: true, path: p, sha: r.data.content ? r.data.content.sha : null });
   }
 
@@ -54,6 +60,7 @@ export async function onRequest({ request, env }) {
     if (!sha) return json({ error: '缺少 sha' }, 400);
     const r = await deleteFile(env, p, sha, 'Delete ' + p);
     if (!r.ok) return json({ error: '删除失败', detail: r.data }, r.status);
+    await bustCache(env);
     return json({ ok: true });
   }
 

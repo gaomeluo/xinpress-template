@@ -2,27 +2,41 @@
 {{- $cfg := .Site.Data.site -}}
 {{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
 {{- $all := where .Site.RegularPages "Section" "posts" -}}
+{{- if eq .Kind "term" }}{{ $all = .Pages }}{{ end -}}
 {{- $total := $all | len -}}
 {{- $pager := .Paginate $all 12 -}}
 
-{{ if eq $theme "blog" }}
+{{ if .Data.Terms }}
 <div class="container blog-layout list-page">
   <div class="blog-main">
-    <div class="blog-list-head"><h2>{{ .Title }}</h2><span>共 {{ $total }} 篇</span></div>
+    <div class="blog-list-head"><h2>{{ .Title }}</h2><span>共 {{ len .Data.Terms }} 个</span></div>
+    <div class="panel" style="padding:24px">
+      <div class="term-cloud">
+        {{ range .Data.Terms.Alphabetical }}<a href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }} <small>{{ .Count }} 篇</small></a>{{ end }}
+      </div>
+    </div>
+  </div>
+  {{ partial "aside.html" . }}
+</div>
+{{ else if eq $theme "blog" }}
+<div class="container blog-layout list-page">
+  <div class="blog-main">
+    <nav class="crumb" aria-label="面包屑"><a href="/" target="_blank" rel="noopener">首页</a><span>/</span><span>{{ .Title }}</span></nav>
+    <div class="blog-list-head"><h2>{{ if eq .Kind "term" }}{{ .Data.Singular | title }}：{{ end }}{{ .Title }}</h2><span>共 {{ $total }} 篇</span></div>
     <div class="blog-list">
       {{ range $pager.Pages }}
       {{- $img := .Params.cover | default "" -}}
       {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` .RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
       {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
       <article class="post-item">
-        <a class="post-thumb" href="{{ .RelPermalink }}" aria-hidden="true">
-          {{ with $img }}<img src="{{ . }}" alt="">{{ else }}<span>✎</span>{{ end }}
+        <a class="post-thumb" href="{{ .RelPermalink }}" target="_blank" rel="noopener" aria-hidden="true">
+          {{ with $img }}<img src="{{ . }}" alt="" loading="lazy">{{ else }}<span>✎</span>{{ end }}
         </a>
         <div class="post-info">
           <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ range .Params.categories }}<span class="tag">{{ . }}</span>{{ end }}</div>
-          <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          <h2 class="post-title"><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a></h2>
           <p class="excerpt">{{ $sum | truncate 120 }}</p>
-          <a class="more" href="{{ .RelPermalink }}">阅读全文 <span>→</span></a>
+          <a class="more" href="{{ .RelPermalink }}" target="_blank" rel="noopener">阅读全文 <span>→</span></a>
         </div>
       </article>
       {{ else }}<p class="muted">暂无内容。</p>{{ end }}
@@ -35,41 +49,19 @@
     </div>
     {{ end }}
   </div>
-  <aside class="blog-side">
-    <section class="side-card side-author">
-      {{ with $cfg.blog.avatar }}<img class="avatar" src="{{ . }}" alt="">{{ else }}<div class="avatar-fallback">{{ substr $cfg.blog.author 0 1 }}</div>{{ end }}
-      <h3>{{ $cfg.blog.author }}</h3>
-      <p>{{ $cfg.blog.bio }}</p>
-      <div class="social">{{ range $cfg.blog.social }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}</div>
-    </section>
-    <section class="side-card">
-      <h3>分类目录</h3>
-      <ul class="side-list">
-        {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a><span>{{ .Count }}</span></li>{{ end }}
-      </ul>
-    </section>
-    <section class="side-card">
-      <h3>标签</h3>
-      <div class="tag-cloud">{{ range .Site.Taxonomies.tags }}<a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} <small>{{ .Count }}</small></a>{{ end }}</div>
-    </section>
-    <section class="side-card side-admin">
-      <b>用新页 XinPress 搭建</b>
-      <p>免数据库、带后台、一键部署的开源静态站。</p>
-      <a href="/admin/">进入内容后台 →</a>
-    </section>
-  </aside>
+  {{ partial "aside.html" . }}
 </div>
 {{ else }}
 <div class="container list-wrap">
   <div class="sec-head"><span class="kicker">{{ .Title }}</span><h2>所有内容</h2><p>共 {{ $total }} 篇文章，均可直接在后台编辑</p></div>
   <div class="posts-grid">
     {{ range $pager.Pages }}
-    <a class="post-card" href="{{ .RelPermalink }}">
+    <a class="post-card" href="{{ .RelPermalink }}" target="_blank" rel="noopener">
       <h3>{{ .Title }}</h3>
       <p>{{ .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | truncate 90 }}</p>
       <span class="post-date">{{ .Date.Format "2006-01-02" }}</span>
     </a>
-    {{ else }}<p class="muted">暂无内容，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
+    {{ else }}<p class="muted">暂无内容，去 <a href="/admin/" target="_blank" rel="noopener">后台</a> 写第一篇吧。</p>{{ end }}
   </div>
   {{ if gt $pager.TotalPages 1 }}
   <div class="pagination">
