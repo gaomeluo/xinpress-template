@@ -31,7 +31,7 @@ export async function onRequest({ request, env }) {
 
   const upstream = upstreamRepo(env);
   const kv = env.XINPRESS_KV;
-  const localVer = await readVer(getFile, env);
+  const localVer = await readVer((e, p) => getFile(e, p.replace(/^\/contents\//, '')), env);
   const remoteVer = await readVer(upstreamFetch, env);
   if (!remoteVer || !remoteVer.version) return json({ error: '无法读取上游版本信息，请稍后重试' }, 502);
 
