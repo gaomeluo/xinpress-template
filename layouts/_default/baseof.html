@@ -28,7 +28,7 @@
   {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
-  {{ with $cfg.site.analytics }}<script async src="https://inurl.link/track.js" data-site="{{ . }}"></script>{{ end }}
+  {{ with (or $cfg.analytics $cfg.site.analytics) }}<script async src="https://inurl.link/track.js" data-site="{{ . }}"></script>{{ end }}
 </head>
 <body data-theme="{{ $theme }}"{{ if not $builtin }} data-custom-theme="1"{{ end }}{{ if $isPreview }} data-preview="1"{{ end }}>
   {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $baseTheme) . }}{{ end }}
