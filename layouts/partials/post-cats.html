@@ -5,5 +5,7 @@
 {{- range $cfg.taxonomies.categories -}}
 {{- if eq (printf "%s" .slug) $slug }}{{ $title = .title }}{{ end -}}
 {{- end -}}
-<span class="tag"><a href="/categories/{{ $slug | urlize }}/" target="_blank" rel="noopener">{{ $title }}</a></span>
+{{- $url := printf "/categories/%s/" ($slug | urlize) -}}
+{{- with $.Site.GetPage (printf "/categories/%s" ($slug | urlize)) }}{{ $url = .RelPermalink }}{{ end -}}
+<span class="tag"><a href="{{ $url }}" target="_blank" rel="noopener">{{ $title }}</a></span>
 {{- end -}}
