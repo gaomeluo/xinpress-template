@@ -325,14 +325,19 @@ img{max-width:100%!important;height:auto}
 <script defer src="/lxx/assets/js/vendor/bootstrap.bundle.min.js?v=20261225l"></script>
 <script defer src="/lxx/assets/js/main.js?v=20261225l"></script>
 <script>
-/* 仅站外链接新窗口打开，站内导航保持当前窗口 */
+/* 与么罗博客一致：全站链接默认新窗口打开（#锚点与 javascript:/mailto:/tel: 除外） */
 (function(){
-  var host=location.hostname;
-  document.querySelectorAll('a[href]').forEach(function(a){
-    var h=a.getAttribute('href')||'';
-    if(a.target||h.charAt(0)==='#'||!/^https?:\/\//i.test(h)) return;
-    try{ if(new URL(h,location.href).hostname!==host){ a.target='_blank'; a.rel=((a.rel||'')+' noopener').trim(); } }catch(_){}
-  });
+  function apply(){
+    document.querySelectorAll('a[href]').forEach(function(a){
+      var h=a.getAttribute('href')||'';
+      if(a.hasAttribute('target')||h.charAt(0)==='#'||/^(javascript|mailto|tel):/i.test(h)) return;
+      a.target='_blank';
+      a.rel=((a.rel||'').replace(/\bnoopener\b|\bnoreferrer\b/g,'')+' noopener noreferrer').replace(/^\s+|\s+$/g,'');
+    });
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', apply);
+  setTimeout(apply, 300);
 })();
 </script>
 </body>
