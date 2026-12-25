@@ -4,5 +4,5 @@
 {{- with $p.Params.thumbnail }}{{ $img = . }}{{ end -}}
 {{- if not $img }}{{ with $p.Params.cover }}{{ $img = . }}{{ end }}{{ end -}}
 {{- if not $img }}{{ with index (findRE `(?i)!\[[^\]]*\]\([^)]+\)` $p.RawContent) 0 }}{{ $img = replaceRE `(?i)^!\[[^\]]*\]\(([^)]+)\).*$` "$1" . }}{{ end }}{{ end -}}
-{{- if not $img }}{{ $img = "/images/default-cover-v2.svg?v=20261225k" }}{{ end -}}
+{{- if not $img }}{{ $img = "/images/default-cover.svg?v=20261225k" }}{{ end -}}
 <img src="{{ $img }}" alt="{{ $p.Title }}" loading="lazy">
