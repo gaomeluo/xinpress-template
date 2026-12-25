@@ -1,4 +1,4 @@
-import { requireWrite } from '../_lib/auth.js';
+import { requireWrite, json } from '../_lib/auth.js';
 import { putFile } from '../_lib/github.js';
 
 // 网站迁移向导：抓取老站 URL -> 转 Markdown -> 落仓并保留原 URL 路径
