@@ -2,6 +2,9 @@ name = "xinpress"
 compatibility_date = "2026-01-01"
 pages_build_output_dir = "public"
 
-[[kv_namespaces]]
-binding = "XINPRESS_KV"
-id = "4cf30077bcdd4071b890d3dccd3a5082"
+# 请在 Cloudflare Pages 控制台绑定你自己的 KV 命名空间（变量名 XINPRESS_KV）：
+#   Workers & Pages → KV → Create a namespace → 回到 Pages 项目 Settings → Functions → KV namespace bindings
+# 或在确认自己的 KV ID 后取消下面注释（切勿使用演示站的 KV ID，否则后台会话会串到演示站）：
+# [[kv_namespaces]]
+# binding = "XINPRESS_KV"
+# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

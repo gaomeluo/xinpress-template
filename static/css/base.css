@@ -45,13 +45,6 @@ svg,video,iframe,canvas{max-width:100%}
 .nav-links a:hover{color:var(--accent);text-decoration:none}
 .nav-links .btn{color:#fff}
 .nav-toggle{display:none;border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 12px;font-size:18px;cursor:pointer}
-/* 演示站右上角三套模板预览导航 */
-.demo-theme-nav{display:inline-flex;align-items:center;gap:2px;padding:3px 4px;background:var(--soft);border:1px solid var(--border);border-radius:9px;margin-left:4px}
-.demo-theme-nav .demo-theme-label{font-size:11px;font-weight:700;color:var(--muted);padding:0 7px;letter-spacing:.03em}
-.demo-theme-nav a{font-size:12px!important;font-weight:600;color:var(--muted)!important;padding:5px 10px;border-radius:6px;line-height:1.2}
-.demo-theme-nav a:hover{background:var(--surface);color:var(--accent)!important;text-decoration:none}
-.demo-theme-nav a.on{background:var(--accent);color:#fff!important}
-.demo-theme-nav.floating{position:fixed;top:14px;right:16px;z-index:999;background:rgba(255,255,255,.94);box-shadow:var(--shadow);backdrop-filter:blur(8px)}
 .site-footer{border-top:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:13px}
 .foot-inner{min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}

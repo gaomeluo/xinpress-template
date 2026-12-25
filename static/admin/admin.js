@@ -36,9 +36,24 @@ function configGate() {
   $('g-submit-text').textContent = init ? '创建并进入' : '登录';
   $('g-pass').placeholder = init ? '至少 8 位密码' : '请输入密码';
   $('gate-tip').textContent = init ? '账号密码经 PBKDF2 加密存于 Cloudflare KV' : '新页 XinPress · 内容管理';
-  // 仅在演示站显示体验账号，客户自建站不会出现
-  const isDemo = !!state.status.demoEnabled;
-  $('gate-demo').hidden = !(isDemo && !init);
+  if (state.status.kvReady === false) {
+    $('gate-tip').textContent = '⚠ 尚未绑定 KV 命名空间 XINPRESS_KV，请先在 Cloudflare Pages → Settings → Functions 绑定';
+  }
+  // 仅在演示站（服务端下发 demoAccount）显示体验账号，标准系统前端源码与界面均无演示账号
+  const acc = state.status.demoAccount;
+  const isDemo = !!acc && !init;
+  const box = $('gate-demo');
+  if (isDemo) {
+    box.innerHTML = '<div class="gate-demo-top"><span>演示体验账号（只读，仅可浏览后台）</span><button type="button" id="g-fill">一键填入</button></div>'
+      + '<div class="gate-demo-val">' + esc(acc.username) + ' <span>/</span> ' + esc(acc.password) + '</div>';
+    $('g-fill').addEventListener('click', () => {
+      $('g-user').value = acc.username;
+      $('g-pass').value = acc.password;
+      $('gate-err').hidden = true;
+      $('g-user').focus();
+    });
+  } else box.innerHTML = '';
+  box.hidden = !isDemo;
   $('gate-sub').textContent = init ? '首次使用：设置管理员用户名和密码，之后即可管理站点'
     : isDemo ? '使用管理员账号登录管理，或使用演示账号只读体验' : '使用管理员账号密码登录，无需 GitHub 令牌';
 }
@@ -64,13 +79,6 @@ $('g-eye').addEventListener('click', () => {
   $('g-eye').textContent = show ? '隐藏' : '显示';
   $('g-eye').setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
 });
-$('g-fill').addEventListener('click', () => {
-  $('g-user').value = 'demo';
-  $('g-pass').value = 'demo123456';
-  $('gate-err').hidden = true;
-  $('g-user').focus();
-});
-
 $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   $('gate-err').hidden = true;
@@ -1090,7 +1098,7 @@ async function viewSite() {
     </div>
     ${navPanel('main', '顶部导航栏 · 企业官网 / 个人博客', d.nav)}
     ${navPanel('landing', '顶部导航栏 · 单页落地', d.landing?.nav)}
-    <div class="panel"><h2>文章评论区（Giscus · 与 blog.gaomeluo.com 一致）</h2>
+    <div class="panel"><h2>文章评论区（Giscus · GitHub Discussions 驱动）</h2>
       <p class="muted" style="margin:0 0 12px">基于 GitHub Discussions 的免费评论系统，无需数据库。留空则关闭评论；客户可换成自己的仓库与 Discussion 分类。</p>
       <label class="nav-blank" style="display:inline-flex;margin-bottom:10px"><input type="checkbox" data-k="comments.enabled" ${d.comments?.enabled ? 'checked' : ''}> 启用文章评论</label>
       ${field('comments.repo', 'GitHub 仓库（owner/repo）', d.comments?.repo)}
@@ -1160,6 +1168,8 @@ async function viewSite() {
       ${field('landing.hero.name', '名字', d.landing.hero.name)}
       ${field('landing.hero.intro', '一句话介绍', d.landing.hero.intro)}
       ${field('landing.hero.avatar', '头像 / 主图 URL', d.landing.hero.avatar)}
+      <div class="form-row">${field('landing.hero.button_text', '主按钮文字', d.landing.hero.button_text)}${field('landing.hero.button_url', '主按钮链接', d.landing.hero.button_url)}</div>
+      <div class="form-row">${field('landing.header_cta.label', '顶栏右侧按钮文字（留空隐藏）', d.landing.header_cta?.label)}${field('landing.header_cta.url', '顶栏右侧按钮链接', d.landing.header_cta?.url)}</div>
       ${field('landing.about.title', '关于区标题', d.landing.about.title)}
       ${field('landing.about.body', '关于区正文', d.landing.about.body)}
       ${field('landing.about.image', '关于区配图 URL', d.landing.about.image)}
@@ -1215,7 +1225,10 @@ async function viewSite() {
 }
 function setPath(obj, path, val) {
   const keys = path.split('.'); let o = obj;
-  for (let i = 0; i < keys.length - 1; i++) o = o[keys[i]];
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (!o[keys[i]] || typeof o[keys[i]] !== 'object') o[keys[i]] = {};
+    o = o[keys[i]];
+  }
   o[keys[keys.length - 1]] = val;
 }
 

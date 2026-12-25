@@ -6,7 +6,7 @@ on:
 
 # 串行部署，避免连续保存时多次 wrangler deploy 互相覆盖导致前台与后台主题/内容不一致
 concurrency:
-  group: pages-deploy-${{ vars.CF_PAGES_PROJECT }}
+  group: pages-deploy-${{ vars.CF_PAGES_PROJECT || github.repository }}
   cancel-in-progress: false
 
 jobs:
@@ -20,7 +20,11 @@ jobs:
           hugo-version: '0.145.0'
           extended: true
       - name: Build
-        run: hugo --minify
+        env:
+          # 仅演示仓设置 Actions Variable DEMO_SITE=true 时注入演示站构建参数；
+          # 客户标准系统默认不设置，产物中完全不含演示站按钮与演示脚本。
+          HUGO_PARAMS_DEMO: ${{ vars.DEMO_SITE }}
+        run: hugo --minify --cleanDestinationDir
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:

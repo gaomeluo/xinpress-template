@@ -1,4 +1,4 @@
-{{/* 评论区：与 blog.gaomeluo.com 一致的 Giscus（GitHub Discussions 驱动，免数据库） */}}
+{{/* 评论区：Giscus（GitHub Discussions 驱动，免数据库）（GitHub Discussions 驱动，免数据库） */}}
 {{- $cfg := .Site.Data.site -}}
 {{- $c := $cfg.comments -}}
 {{- if and $c $c.enabled (eq ($c.provider | default "giscus") "giscus") $c.repo $c.repoId $c.categoryId -}}

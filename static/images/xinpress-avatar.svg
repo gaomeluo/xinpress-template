@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="新页 XinPress 默认头像">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="0.52" stop-color="#3b5bdb"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.2" r="0.7">
+      <stop offset="0" stop-color="#a5b4fc" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#a5b4fc" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.2" fill="#ffffff" opacity="0.14"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <rect width="600" height="600" fill="url(#dots)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.14">
+    <circle cx="520" cy="70" r="200" stroke-width="1.5"/>
+    <circle cx="520" cy="70" r="280" stroke-width="1"/>
+    <circle cx="60" cy="540" r="170" stroke-width="1.5"/>
+  </g>
+  <rect x="200" y="180" width="200" height="200" rx="52" fill="#ffffff"/>
+  <path d="M244 322l64-64 24 24-64 64-32 8 8-32z" fill="#3b5bdb"/>
+  <path d="M308 258l17-17a13 13 0 0 1 18 18l-17 17" fill="none" stroke="#3b5bdb" stroke-width="9" stroke-linecap="round"/>
+  <path d="M244 334h84" stroke="#3b5bdb" stroke-width="8" stroke-linecap="round" opacity="0.55"/>
+  <text x="300" y="446" text-anchor="middle" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="40" font-weight="700" letter-spacing="4" fill="#ffffff">新页</text>
+  <text x="300" y="480" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="600" letter-spacing="6" fill="#e0e7ff">XINPRESS</text>
+</svg>

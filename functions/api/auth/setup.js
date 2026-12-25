@@ -8,7 +8,8 @@ export async function onRequestPost({ request, env }) {
   const password = body.password || '';
   if (!/^[a-zA-Z0-9_.@+-]{3,64}$/.test(username)) return json({ error: '用户名需 3-64 位字母/数字/邮箱' }, 400);
   if (password.length < 8) return json({ error: '密码至少 8 位' }, 400);
-  await createAdmin(env, username, password);
+  try { await createAdmin(env, username, password); }
+  catch (e) { return json({ error: e.message || '初始化失败' }, 500); }
   const token = await signSession(env, username);
   return json({ ok: true, username }, 200, { 'Set-Cookie': sessionCookie(token) });
 }

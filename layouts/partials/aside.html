@@ -1,7 +1,7 @@
 {{- $cfg := .Site.Data.site -}}
 {{- $blog := $cfg.blog -}}
 <aside class="blog-side gml-side" id="secondary" role="complementary">
-  {{/* 博主卡片：与 blog.gaomeluo.com 右侧一致（背景横幅 + 圆形头像 + 主页/GitHub/QQ） */}}
+  {{/* 博主卡片：博主卡片（背景横幅 + 圆形头像 + 社交按钮）（背景横幅 + 圆形头像 + 主页/GitHub/QQ） */}}
   <section class="widget gml-widget">
     <div class="info-header" style="background-image:url({{ $blog.cover | default "/blog/cover.webp" }})">
       <span class="info-header-img">

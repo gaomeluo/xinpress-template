@@ -126,7 +126,7 @@ body[data-theme=blog],body[data-custom-theme] .tag{background:var(--soft);color:
   .blog-hero-copy h1{font-size:28px}
 }
 
-/* 侧栏：对齐 blog.gaomeluo.com 右侧 widget 文案与格式 */
+/* 侧栏：侧栏 widget 文案与格式 */
 .gml-side{gap:12px}
 .gml-widget{background:var(--surface);border:1px solid var(--border);border-radius:6px;box-shadow:0 1px 2px 0 rgba(0,0,0,.05);overflow:hidden}
 .gml-widget .widget-title{border-bottom:1px solid rgba(0,0,0,.08);margin:0;padding:11px 14px;font-size:15px;font-weight:500;color:var(--text);font-family:var(--sans)}

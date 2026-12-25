@@ -20,17 +20,28 @@ export async function hashPassword(password, salt) {
   return b64u(bits);
 }
 
+function needKV(env) {
+  if (!env || !env.XINPRESS_KV) {
+    throw new Error('尚未绑定 KV 命名空间 XINPRESS_KV，请先在 Cloudflare Pages → Settings → Functions 绑定后重试');
+  }
+  return env.XINPRESS_KV;
+}
+
 export async function createAdmin(env, username, password) {
+  const kv = needKV(env);
   const salt = rand(16);
   const hash = await hashPassword(password, salt);
   const rec = { username: username.trim(), salt, hash, created: Date.now() };
-  await env.XINPRESS_KV.put('admin', JSON.stringify(rec));
+  await kv.put('admin', JSON.stringify(rec));
   return rec;
 }
 
 export async function getAdmin(env) {
-  const raw = await env.XINPRESS_KV.get('admin');
-  return raw ? JSON.parse(raw) : null;
+  if (!env || !env.XINPRESS_KV) return null;
+  try {
+    const raw = await env.XINPRESS_KV.get('admin');
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) { return null; }
 }
 
 export async function verifyPassword(admin, password) {
@@ -40,8 +51,9 @@ export async function verifyPassword(admin, password) {
 
 async function getSecret(env) {
   if (env.SESSION_SECRET) return env.SESSION_SECRET;
-  let s = await env.XINPRESS_KV.get('session_secret');
-  if (!s) { s = rand(32); await env.XINPRESS_KV.put('session_secret', s); }
+  const kv = needKV(env);
+  let s = await kv.get('session_secret');
+  if (!s) { s = rand(32); await kv.put('session_secret', s); }
   return s;
 }
 

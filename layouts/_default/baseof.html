@@ -4,6 +4,7 @@
 {{- $builtin := in (slice "corporate" "blog" "landing") $theme -}}
 {{- $baseTheme := $theme -}}
 {{- if not $builtin }}{{ $baseTheme = "blog" }}{{ end -}}
+{{- $demo := eq .Site.Params.demo true -}}
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="{{ $theme }}">
 <head>
@@ -11,18 +12,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
-  <link rel="stylesheet" href="/css/base.css?v=20261225k">
+  <link rel="stylesheet" href="/css/base.css?v=20261225l">
   {{ if $isPreview }}
-  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225k">
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225k">
-  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225k">
+  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225l">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225l">
+  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225l">
   {{ else if not $builtin }}
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225k">
-  <link rel="stylesheet" href="/themes/{{ $theme }}/theme.css?v=20261225k">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225l">
+  <link rel="stylesheet" href="/themes/{{ $theme }}/theme.css?v=20261225l">
   {{ else }}
-  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225k">
+  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225l">
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
+  {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
 </head>
 <body data-theme="{{ $theme }}"{{ if not $builtin }} data-custom-theme="1"{{ end }}{{ if $isPreview }} data-preview="1"{{ end }}>
@@ -32,6 +34,8 @@
   </main>
   {{ if not $isPreview }}{{ partial (printf "themes/%s/footer.html" $baseTheme) . }}{{ end }}
   {{ if not $isPreview }}
+  {{ if $demo }}
+  {{/* 演示站专属：右上角三套模板预览导航。标准系统构建时此段代码完全不存在 */}}
   <script>
   (function(){
     if (location.hostname !== 'web.inurl.link') return;
@@ -57,15 +61,24 @@
     }
   })();
   </script>
+  {{ end }}
   <script>
-  /* 站内尽数新窗口打开（锚点、脚本链接除外） */
+  /* 演示站：站内链接新窗口打开方便对比预览；标准系统：仅站外链接新窗口打开 */
   (function(){
+    var demo = {{ if $demo }}true{{ else }}false{{ end }};
+    var host = location.hostname;
+    function external(h){
+      if (!/^https?:\/\//i.test(h)) return false;
+      try { return new URL(h, location.href).hostname !== host; } catch (_) { return false; }
+    }
     function apply(){
       document.querySelectorAll('a[href]').forEach(function(a){
         var h = a.getAttribute('href') || '';
         if (a.target || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
-        a.target = '_blank';
-        a.rel = ((a.rel || '') + ' noopener').trim();
+        if (demo || external(h)) {
+          a.target = '_blank';
+          a.rel = ((a.rel || '') + ' noopener').trim();
+        }
       });
     }
     apply();

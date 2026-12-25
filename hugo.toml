@@ -7,6 +7,9 @@ enableRobotsTXT = true
 
 [params]
   description = "新页 XinPress · 免数据库、带后台编辑的静态站"
+  # 演示站专属开关：仅 web.inurl.link 演示仓在构建时设为 true；
+  # 客户一键安装的标准系统保持 false，构建产物不含任何演示按钮/演示脚本。
+  demo = false
 
 [permalinks]
   posts = "/archives/:slug/"

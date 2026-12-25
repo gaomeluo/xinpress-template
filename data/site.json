@@ -27,12 +27,12 @@
     }
   ],
   "comments": {
-    "enabled": true,
+    "enabled": false,
     "provider": "giscus",
-    "repo": "gaomeluo/inurl-top",
-    "repoId": "R_kgDOThbWaw",
+    "repo": "",
+    "repoId": "",
     "category": "Announcements",
-    "categoryId": "DIC_kwDOThbWa84DB4AG",
+    "categoryId": "",
     "mapping": "pathname",
     "theme": "light",
     "lang": "zh-CN"
@@ -117,8 +117,8 @@
   "blog": {
     "author": "新页",
     "bio": "记录技术、折腾与日常，偶尔写点关于 AI、NAS 和独立建站的东西。",
-    "avatar": "/blog/avatar.webp",
-    "cover": "/blog/cover.webp",
+    "avatar": "/images/xinpress-avatar.svg",
+    "cover": "/images/default-cover.svg",
     "social": [
       {
         "label": "主页",
@@ -126,41 +126,58 @@
       },
       {
         "label": "GitHub",
-        "url": "https://github.com/gaomeluo"
-      },
-      {
-        "label": "QQ",
-        "url": "tencent://message/?uin=825370356&Site=&Menu=yes"
+        "url": "https://github.com/"
       }
     ]
   },
   "landing": {
     "nav": [
-      { "label": "首页", "url": "/", "blank": false },
-      { "label": "博客", "url": "https://blog.gaomeluo.com/", "blank": true },
-      { "label": "私密", "url": "https://inurl.top/", "blank": true },
-      { "label": "探索·发现", "url": "https://inurl.link/", "blank": true },
-      { "label": "聚合Token", "url": "https://token.inurl.link/", "blank": true }
+      {
+        "label": "首页",
+        "url": "/",
+        "blank": false
+      },
+      {
+        "label": "文章",
+        "url": "/posts/",
+        "blank": false
+      }
     ],
     "social": [
-      { "label": "Facebook", "url": "https://www.facebook.com/gaomeluo", "icon": "facebook" },
-      { "label": "GitHub", "url": "https://github.com/gaomeluo", "icon": "github" },
-      { "label": "X", "url": "https://x.com/lixiaoxin_com", "icon": "twitter" },
-      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/ilixin/", "icon": "linkedin" }
+      {
+        "label": "GitHub",
+        "url": "https://github.com/",
+        "icon": "github"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/",
+        "icon": "twitter"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "icon": "facebook"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "icon": "linkedin"
+      }
     ],
     "hero": {
       "greeting": "大家好！",
       "name_prefix": "我是",
-      "name": "李小新",
-      "intro": "光山居士，本名李新，90 后，河南光山人，国内资深 SEO、网络营销实战专家、阿里云社区版主、多平台专栏创作者、资深站长与电商运营顾问！",
-      "avatar": "/lxx/assets/images/portrait/portrait-hero.webp",
+      "name": "你的名字",
+      "intro": "在这里写一句话介绍自己，后台「站点设置」可随时修改全部文字与图片。",
+      "avatar": "/images/xinpress-avatar.svg",
       "button_text": "联系我",
       "button_url": "#contact"
     },
     "about": {
       "title": "关于我",
       "body": "从一个写博客的人，到做工具给更多人用。相信简单的东西更有生命力，也相信每个人都应该拥有属于自己的网络角落。",
-      "image": "/lxx/assets/images/portrait/lixin-11.webp"
+      "image": "/images/default-cover.svg"
     },
     "timeline": [
       {
@@ -182,10 +199,10 @@
     ],
     "contact": {
       "title": "保持联系",
-      "email": "825370356@qq.com",
+      "email": "hello@example.com",
       "note": "欢迎交流 AI、建站与一切有趣的想法。"
     },
-    "logo": "/lxx/assets/images/logo/logo.png"
+    "logo": "/images/xinpress-logo.svg"
   },
   "taxonomies": {
     "categories": [

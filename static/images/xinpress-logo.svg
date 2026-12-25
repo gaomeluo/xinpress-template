@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60" role="img" aria-label="新页 XinPress">
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="8" width="44" height="44" rx="12" fill="url(#m)"/>
+  <path d="M14 40l16-16 6 6-16 16-8 2 2-8z" fill="#3b5bdb"/>
+  <path d="M30 24l4-4a3.4 3.4 0 0 1 4.8 4.8l-4 4" fill="none" stroke="#3b5bdb" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M14 45h21" stroke="#3b5bdb" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+  <text x="58" y="31" font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="700" letter-spacing="1" fill="#ffffff">新页</text>
+  <text x="59" y="47" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10" font-weight="600" letter-spacing="3" fill="#c7d2fe">XINPRESS</text>
+</svg>

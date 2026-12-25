@@ -4,18 +4,16 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <title>{{ .Site.Data.site.landing.hero.name }}-个人主页</title>
-<meta name="robots" content="noindex, follow" />
-<meta name="description" content="">
+{{- if eq .Site.Params.demo true }}<meta name="robots" content="noindex, follow" />{{ end }}
+<meta name="description" content="{{ .Site.Data.site.landing.hero.intro }}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Favicon -->
 <link rel="shortcut icon" type="image/x-icon" href="/lxx/assets/images/favicon.ico" />
 <!-- CSS ============================================ --><!-- Vendor CSS -->
-<link rel="stylesheet" href="/lxx/assets/css/vendor/bootstrap.min.css" />
-<!-- Plugin CSS(Global Plugins Files) -->
+<link rel="stylesheet" href="/lxx/assets/css/vendor/bootstrap.min.css?v=20261225l" />
 <!-- Minify Version -->
-<link rel="preload" as="image" href="/lxx/assets/images/portrait/portrait-hero.webp" type="image/webp">
-<link rel="stylesheet" href="/lxx/assets/css/style.css">
-<!-- <link rel="stylesheet" href="/lxx/assets/css/style.min.css">-->
+<link rel="preload" as="image" href="{{ .Site.Data.site.landing.hero.avatar | default "/images/xinpress-avatar.svg" }}">
+<link rel="stylesheet" href="/lxx/assets/css/style.css?v=20261225l">
 <style>
 html,body{overflow-x:hidden!important}
 img{max-width:100%!important;height:auto}
@@ -50,12 +48,12 @@ img{max-width:100%!important;height:auto}
     <div class="header-wrapper">
       <div class="container">
         <div class="row justify-content-between align-items-center">
-          <div class="col"><!-- Start Header Logo --><a href="index.html" class="header-logo"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="新页" loading="lazy"></a><!-- End Header Logo --></div>
+          <div class="col"><!-- Start Header Logo --><a href="/" class="header-logo"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="{{ .Site.Data.site.name }}" loading="lazy"></a><!-- End Header Logo --></div>
           <div class="col-auto"><!-- Start Header Menu -->
             <ul class="header-nav">
               {{- $lnav := .Site.Data.site.landing.nav -}}
               {{- if not $lnav -}}
-                {{- $lnav = (slice (dict "label" "首页" "url" "/") (dict "label" "博客" "url" "https://blog.gaomeluo.com/" "blank" true) (dict "label" "私密" "url" "https://inurl.top/" "blank" true) (dict "label" "探索·发现" "url" "https://inurl.link/" "blank" true) (dict "label" "聚合Token" "url" "https://token.inurl.link/" "blank" true)) -}}
+                {{- $lnav = (slice (dict "label" "首页" "url" "/")) -}}
               {{- end -}}
               {{- range $lnav -}}
               <li><a href="{{ .url }}"{{ if .blank }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a></li>
@@ -63,7 +61,7 @@ img{max-width:100%!important;height:auto}
             </ul>
             <!-- End Header Menu --></div>
           <div class="col">
-            <div class="header-btn-link text-end"><a href="https://inurl.top/archives/mojie/"  target="_blank" class="btn btn-sm btn-outline-one icon-space-left">墙外传送门 <svg class="xp-ico"><use href="#ico-double-right"/></svg></a></div>
+            <div class="header-btn-link text-end">{{ with .Site.Data.site.landing.header_cta }}{{ if and .label .url }}<a href="{{ .url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-one icon-space-left">{{ .label }} <svg class="xp-ico"><use href="#ico-double-right"/></svg></a>{{ end }}{{ end }}</div>
           </div>
         </div>
       </div>
@@ -74,7 +72,7 @@ img{max-width:100%!important;height:auto}
     <div class="container">
       <div class="row align-items-center justify-content-between">
         <div class="col">
-          <div class="mobile-logo"><a href="index.html"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="新页" loading="lazy"></a></div>
+          <div class="mobile-logo"><a href="/"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="{{ .Site.Data.site.name }}" loading="lazy"></a></div>
         </div>
         <div class="col">
           <div class="mobile-action-link text-end"><a href="#mobile-menu-offcanvas" class="offcanvas-toggle offside-menu"><svg class="xp-ico"><use href="#ico-navigation-menu"/></svg></a></div>
@@ -101,9 +99,13 @@ img{max-width:100%!important;height:auto}
       <!-- End Mobile Menu --><!-- Start Mobile contact Info -->
       <div class="mobile-contact-info text-center">
         <ul class="social-link">
-          <li><a target="_blank" href="https://www.facebook.com/gaomeluo"><svg class="xp-ico"><use href="#ico-facebook"/></svg></a></li>
-          <li><a target="_blank" href="https://x.com/lixiaoxin_com"><svg class="xp-ico"><use href="#ico-twitter"/></svg></a></li>
-          <li><a target="_blank" href="https://github.com/gaomeluo"><svg class="xp-ico"><use href="#ico-github"/></svg></a></li>
+          {{- $msocial := .Site.Data.site.landing.social -}}
+          {{- if not $msocial -}}
+            {{- $msocial = (slice (dict "label" "GitHub" "url" "https://github.com/" "icon" "github")) -}}
+          {{- end -}}
+          {{- range first 3 $msocial -}}
+          <li><a target="_blank" rel="noopener" href="{{ .url }}" title="{{ .label }}"><svg class="xp-ico"><use href="#ico-{{ .icon | default "github" }}"/></svg></a></li>
+          {{- end -}}
         </ul>
       </div>
       <!-- End Mobile contact Info --></div>
@@ -122,7 +124,10 @@ img{max-width:100%!important;height:auto}
               <p>{{ .Site.Data.site.landing.hero.intro }}</p>
 			  
 			  
-              <a href="https://www.baike.com/wikiid/320094457541937339" target="_blank" class="btn btn-xl btn-outline-one icon-space-left">我的百科 <svg class="xp-ico"><use href="#ico-book"/></svg></a>			  
+              {{- $hbtn := .Site.Data.site.landing.hero -}}
+              {{- if and $hbtn.button_text $hbtn.button_url -}}
+              <a href="{{ $hbtn.button_url }}"{{ if ne $hbtn.button_url "#contact" }} target="_blank" rel="noopener"{{ end }} class="btn btn-xl btn-outline-one icon-space-left">{{ $hbtn.button_text }} <svg class="xp-ico"><use href="#ico-book"/></svg></a>
+              {{- end -}}			  
              
 			<!--
 			 <div class="video-link"><a class="wave-btn" href="#" data-autoplay="true" data-vbtype="video">
@@ -137,13 +142,13 @@ img{max-width:100%!important;height:auto}
       <div class="hero-shape hero-top-shape"><span></span><span></span><span></span></div>
       <div class="hero-shape hero-bottom-shape"><span></span><span></span><span></span></div>
       <div class="hero-portrait">
-        <div class="image"><img class="img-fluid" src="{{ .Site.Data.site.landing.hero.avatar | default "/lxx/assets/images/portrait/portrait-hero.webp" }}" alt="{{ .Site.Data.site.landing.hero.name }}" fetchpriority="high" decoding="async">
+        <div class="image"><img class="img-fluid" src="{{ .Site.Data.site.landing.hero.avatar | default "/images/xinpress-avatar.svg" }}" alt="{{ .Site.Data.site.landing.hero.name }}" fetchpriority="high" decoding="async">
           <div class="image-half-round-shape"></div>
         </div>
         <div class="social-link" aria-label="社交媒体">
           {{- $social := .Site.Data.site.landing.social -}}
           {{- if not $social -}}
-            {{- $social = (slice (dict "label" "Facebook" "url" "https://www.facebook.com/gaomeluo" "icon" "facebook") (dict "label" "GitHub" "url" "https://github.com/gaomeluo" "icon" "github") (dict "label" "X" "url" "https://x.com/lixiaoxin_com" "icon" "twitter") (dict "label" "LinkedIn" "url" "https://www.linkedin.com/in/ilixin/" "icon" "linkedin")) -}}
+            {{- $social = (slice (dict "label" "GitHub" "url" "https://github.com/" "icon" "github")) -}}
           {{- end -}}
           {{- range first 4 $social -}}
           <a href="{{ .url }}" target="_blank" rel="noopener" title="{{ .label }}"><svg class="xp-ico"><use href="#ico-{{ .icon | default "github" }}"/></svg></a>
@@ -160,7 +165,7 @@ img{max-width:100%!important;height:auto}
         <div class="video-info-display-wrapper">
           <div class="row align-items-center">
             <div class="col-xl-5 col-lg-6 col-md-6 col-sm-8 col-10 offset-1 offset-sm-2 offset-md-3 offset-lg-0">
-              <div class="video-card"><img src="{{ .Site.Data.site.landing.about.image | default "/lxx/assets/images/portrait/lixin-11.webp" }}" alt="{{ .Site.Data.site.landing.hero.name }}" loading="lazy" decoding="async"></div>
+              <div class="video-card"><img src="{{ .Site.Data.site.landing.about.image | default "/images/default-cover.svg" }}" alt="{{ .Site.Data.site.landing.hero.name }}" loading="lazy" decoding="async"></div>
             </div>
             <div class="col-xl-6 col-lg-6 col-md-8 offset-md-2 offset-lg-0 offset-xl-1">
               <div class="video-info-content">
@@ -305,8 +310,8 @@ img{max-width:100%!important;height:auto}
               <p class="copyright-text">Copyright &copy; 2026. 保留所有权利.</p>
             </div>
           </div>
-          <div class="col-auto"><a href="index.html" class="footer-logo">
-            <div class="logo"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="新页" loading="lazy"></div>
+          <div class="col-auto"><a href="/" class="footer-logo">
+            <div class="logo"><img src="{{ .Site.Data.site.landing.logo | default "/lxx/assets/images/logo/logo.png" }}" alt="{{ .Site.Data.site.name }}" loading="lazy"></div>
             </a></div>
         </div>
       </div>
@@ -317,14 +322,16 @@ img{max-width:100%!important;height:auto}
 </main>
 <!-- Global Vendor,plugins JS --><!-- JS Files ============================================ -->
 	<!-- Global Vendor,plugins JS --><!-- Vendor JS -->
-	<script defer src="/lxx/assets/js/vendor/bootstrap.bundle.min.js"></script>
-<script defer src="/lxx/assets/js/main.js"></script>
+<script defer src="/lxx/assets/js/vendor/bootstrap.bundle.min.js?v=20261225l"></script>
+<script defer src="/lxx/assets/js/main.js?v=20261225l"></script>
 <script>
+/* 仅站外链接新窗口打开，站内导航保持当前窗口 */
 (function(){
+  var host=location.hostname;
   document.querySelectorAll('a[href]').forEach(function(a){
     var h=a.getAttribute('href')||'';
-    if(a.target||h.charAt(0)==='#'||/^(javascript|mailto|tel):/i.test(h)) return;
-    a.target='_blank'; a.rel=((a.rel||'')+' noopener').trim();
+    if(a.target||h.charAt(0)==='#'||!/^https?:\/\//i.test(h)) return;
+    try{ if(new URL(h,location.href).hostname!==host){ a.target='_blank'; a.rel=((a.rel||'')+' noopener').trim(); } }catch(_){}
   });
 })();
 </script>
