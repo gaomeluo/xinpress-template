@@ -170,9 +170,23 @@ document.querySelectorAll('.menu').forEach((m) => m.addEventListener('click', ()
 async function loadTree() { const d = await api('/api/content'); state.files = d.files || []; }
 async function loadPosts(force = false) {
   if (!force && state.postCache) return state.postCache;
-  const d = await api('/api/posts');
-  state.postCache = d;
-  return d;
+  // 分批拉取：规避 Cloudflare 单请求 subrequest 上限（文章多时一次读全会失败）
+  const merged = { posts: [], pages: [], failed: 0, total: 0 };
+  let offset = 0, hasMore = true, guard = 0;
+  while (hasMore && guard++ < 60) {
+    const d = await api('/api/posts?offset=' + offset + '&limit=40');
+    (d.posts || []).forEach((x) => merged.posts.push(x));
+    (d.pages || []).forEach((x) => merged.pages.push(x));
+    merged.failed += d.failed || 0;
+    merged.total = d.total || merged.total;
+    hasMore = !!d.hasMore;
+    offset += d.limit || 40;
+  }
+  const byDate = (a, b) => String(b.date).localeCompare(String(a.date));
+  merged.posts.sort(byDate);
+  merged.pages.sort(byDate);
+  state.postCache = merged;
+  return merged;
 }
 async function loadSiteCfg() {
   const f = state.files.find((x) => x.path === 'data/site.json');
