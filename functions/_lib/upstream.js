@@ -28,7 +28,7 @@ export function isSystemFile(p) {
     || p === 'README.md'
     || /^(layouts|functions|archetypes)\//.test(p)
     || /^\.github\/workflows\//.test(p)
-    || /^static\/(admin|css|images|blog|lxx)\//.test(p);
+    || /^static\/(admin|css|js|images|blog|lxx)\//.test(p);
 }
 
 export async function upstreamFetch(env, path, init = {}) {
