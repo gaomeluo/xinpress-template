@@ -110,8 +110,8 @@
     "hero": {
       "greeting": "大家好！",
       "name_prefix": "我是",
-      "name": "新页",
-      "intro": "一名热爱折腾的独立开发者，专注 AI、NAS 与轻量建站。",
+      "name": "李小新",
+      "intro": "光山居士，本名李新，90 后，河南光山人，国内资深 SEO、网络营销实战专家、阿里云社区版主、多平台专栏创作者、资深站长与电商运营顾问！",
       "avatar": "/lxx/assets/images/portrait/portrait-hero.webp",
       "button_text": "联系我",
       "button_url": "#contact"
@@ -145,5 +145,14 @@
       "note": "欢迎交流 AI、建站与一切有趣的想法。"
     },
     "logo": "/lxx/assets/images/logo/logo.png"
+  },
+  "taxonomies": {
+    "categories": [
+      "yuanma",
+      "随笔",
+      "技术",
+      "生活",
+      "AI"
+    ]
   }
 }

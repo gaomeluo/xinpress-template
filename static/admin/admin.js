@@ -4,6 +4,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const api = async (path, opts = {}) => {
   const r = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, ...opts });
   const d = await r.json().catch(() => ({}));
+  if (r.status === 401) {
+    state.status = { ...state.status, loggedIn: false };
+    showGate();
+    toast('登录已过期，请重新登录');
+    throw new Error('登录已过期，请重新登录');
+  }
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
   return d;
 };
@@ -95,7 +101,7 @@ async function navigate(view) {
     if (['site', 'themes', 'migrate'].includes(view) && !state.siteCfg) await loadSiteCfg();
     const views = {
       dashboard: viewDashboard, posts: () => viewList('posts'), pages: () => viewList('pages'),
-      'new-post': () => viewEditor('posts', null), media: viewMedia, themes: viewThemes,
+      'new-post': () => viewEditor(state.newDir || 'posts', null), media: viewMedia, themes: viewThemes,
       site: viewSite, migrate: viewMigrate, settings: viewSettings
     };
     await (views[view] || viewDashboard)();
@@ -192,7 +198,7 @@ function recentTable(limit = 6, data = null) {
 /* ---------- 文章 / 页面列表 ---------- */
 async function viewList(dir) {
   const label = dir === 'posts' ? '文章' : '页面';
-  $('main').innerHTML = `<h1>${label} <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__nav('${dir === 'posts' ? 'new-post' : 'pages'}')">+ 新建</button></h1>
+  $('main').innerHTML = `<h1>${label} <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__new('${dir}')">+ 新建</button></h1>
     <div class="panel"><p class="muted">加载中…</p></div>`;
   let rows = [];
   try {
@@ -213,7 +219,7 @@ async function viewList(dir) {
   rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
   $('main').innerHTML = `
     <h1>${label} <span class="muted" style="font-size:14px;font-weight:400;margin-left:8px">共 ${rows.length} 篇</span>
-      <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__nav('${dir === 'posts' ? 'new-post' : 'pages'}')">+ 新建</button></h1>
+      <button class="btn btn-primary btn-sm" style="margin-left:10px" onclick="window.__new('${dir}')">+ 新建</button></h1>
     <div class="panel">
       <div style="margin-bottom:12px"><input id="list-search" type="text" placeholder="搜索标题或路径…" style="max-width:320px"></div>
       <div id="list-body">${postTable(dir, rows)}</div>
@@ -241,14 +247,30 @@ function postTable(dir, rows) {
 
 /* ---------- 编辑器 ---------- */
 let editorCtx = null;
+async function collectTaxonomies() {
+  let posts = [], pages = [];
+  try { const d = await loadPosts(); posts = d.posts || []; pages = d.pages || []; } catch (_) {}
+  const cats = new Set(Array.isArray(state.siteCfg?.data?.taxonomies?.categories) ? state.siteCfg.data.taxonomies.categories : []);
+  const tags = new Set();
+  [...posts, ...pages].forEach((p) => {
+    (p.categories || []).forEach((x) => cats.add(x));
+    (p.tags || []).forEach((x) => tags.add(x));
+  });
+  return { cats: [...cats].filter(Boolean).sort(), tags: [...tags].filter(Boolean).sort() };
+}
 async function viewEditor(dir, path) {
-  let meta = { title: '', date: new Date().toISOString().slice(0, 10) + 'T12:00:00+08:00', slug: '', categories: ['随笔'], tags: [], cover: '', draft: false };
+  let meta = { title: '', date: new Date().toISOString().slice(0, 10) + 'T12:00:00+08:00', slug: '', categories: [], tags: [], cover: '', draft: false };
   let body = '', sha = null;
   if (path) {
     const d = await api('/api/content/' + path);
     const p = parsePost(d.content);
     meta = { ...meta, ...p.meta }; body = p.body; sha = d.sha;
   }
+  const tax = await collectTaxonomies();
+  const selCats = Array.isArray(meta.categories) ? meta.categories : (meta.categories ? [meta.categories] : []);
+  const selTags = Array.isArray(meta.tags) ? meta.tags : (meta.tags ? [meta.tags] : []);
+  const allCats = [...new Set([...tax.cats, ...selCats])].filter(Boolean);
+  const picked = new Set(selTags);
   editorCtx = { dir, path, sha, meta };
   $('main').innerHTML = `
     <h1>${path ? '编辑' : '新建'}${dir === 'posts' ? '文章' : '页面'}</h1>
@@ -259,19 +281,26 @@ async function viewEditor(dir, path) {
         <div><label>日期</label><input id="e-date" type="text" value="${esc(meta.date)}"></div>
       </div>
       <div class="form-row">
-        <div><label>分类（逗号分隔）</label><input id="e-cats" type="text" value="${esc(Array.isArray(meta.categories) ? meta.categories.join(', ') : meta.categories)}"></div>
-        <div><label>标签（逗号分隔）</label><input id="e-tags" type="text" value="${esc(Array.isArray(meta.tags) ? meta.tags.join(', ') : meta.tags)}"></div>
+        <div>
+          <label>分类（从已有分类中单独选择，分类在「站点设置」中维护）</label>
+          <select id="e-cats"><option value="">未分类</option>${allCats.map((c) => `<option value="${esc(c)}" ${selCats.includes(c) ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        </div>
+        <div>
+          <label>标签（点选已有标签，或输入新标签后回车创建）</label>
+          <div id="tag-picker" class="tag-picker"></div>
+          <input id="e-tag-new" type="text" placeholder="输入新标签，回车添加" style="margin-top:8px">
+        </div>
       </div>
       <label>封面图 URL</label><input id="e-cover" type="text" value="${esc(meta.cover || '')}" placeholder="可留空，或从媒体库复制">
       <div class="checkbox"><input id="e-draft" type="checkbox" ${meta.draft === true || meta.draft === 'true' ? 'checked' : ''}><label for="e-draft" style="margin:0">保存为草稿（不发布上线）</label></div>
     </div>
     <div class="panel">
       <div class="toolbar" id="e-toolbar">
-        <button data-cmd="bold">B 加粗</button><button data-cmd="italic">I 斜体</button>
-        <button data-cmd="h2">H2</button><button data-cmd="link">链接</button>
-        <button data-cmd="image">图片</button><button data-cmd="code">代码</button>
-        <button data-cmd="quote">引用</button><button data-cmd="ul">列表</button>
-        <button data-cmd="table">表格</button>
+        <button data-cmd="bold" title="加粗">B 加粗</button><button data-cmd="italic" title="斜体">I 斜体</button>
+        <button data-cmd="h2" title="二级标题">H2</button><button data-cmd="link" title="插入链接">链接</button>
+        <button data-cmd="image" title="插入图片">图片</button><button data-cmd="code" title="行内代码">代码</button>
+        <button data-cmd="quote" title="引用">引用</button><button data-cmd="ul" title="无序列表">列表</button>
+        <button data-cmd="table" title="插入表格">表格</button>
       </div>
       <div class="editor-grid">
         <textarea id="e-body" class="md-area" placeholder="用 Markdown 写作…">${esc(body)}</textarea>
@@ -282,30 +311,69 @@ async function viewEditor(dir, path) {
         <button class="btn" onclick="window.__nav('${dir === 'posts' ? 'posts' : 'pages'}')">返回列表</button>
       </div>
     </div>`;
+  const renderTags = () => {
+    $('tag-picker').innerHTML = [...new Set([...tax.tags, ...picked])].map((t) =>
+      `<button type="button" class="tag-chip ${picked.has(t) ? 'on' : ''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('') || '<span class="muted" style="font-size:12px">暂无标签，可在下方新建</span>';
+  };
+  renderTags();
+  $('tag-picker').addEventListener('click', (e) => {
+    const b = e.target.closest('.tag-chip'); if (!b) return;
+    const t = b.dataset.tag;
+    picked.has(t) ? picked.delete(t) : picked.add(t);
+    renderTags();
+  });
+  $('e-tag-new').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',' || e.key === '，') {
+      e.preventDefault();
+      const t = e.target.value.trim().replace(/[,，]/g, '');
+      if (t) { picked.add(t); e.target.value = ''; renderTags(); }
+    }
+  });
   const ta = $('e-body'), pv = $('e-preview');
   const render = () => { pv.innerHTML = miniMd(ta.value); };
   ta.addEventListener('input', render); render();
   $('e-toolbar').addEventListener('click', (e) => {
     const cmd = e.target.dataset.cmd; if (!cmd) return;
-    const insert = { bold: ['**', '**', '加粗'], italic: ['*', '*', '斜体'], h2: ['## ', '', '标题'], link: ['[', '](https://)', '链接文字'], image: ['![', '](https://)', '图片说明'], code: ['`', '`', '代码'], quote: ['> ', '', '引用'], ul: ['- ', '', '列表项'], table: ['| 列1 | 列2 |\n| --- | --- |\n| ', ' |  |\n', '内容'] }[cmd];
-    const s = ta.selectionStart, t = ta.selectionEnd, sel = ta.value.slice(s, t) || insert[2];
-    ta.value = ta.value.slice(0, s) + insert[0] + sel + insert[1] + ta.value.slice(t);
-    ta.focus(); render();
+    const s = ta.selectionStart, t = ta.selectionEnd, sel = ta.value.slice(s, t);
+    let pre = '', post = '', def = '', caret = 0;
+    if (cmd === 'link') {
+      const url = prompt('链接地址（URL）：', 'https://'); if (url === null) return;
+      pre = '['; post = '](' + url + ')'; def = '链接文字';
+    } else if (cmd === 'image') {
+      const url = prompt('图片地址（URL，或媒体库复制的 /uploads/... 路径）：', '/uploads/');
+      if (url === null) return;
+      pre = '!['; post = '](' + url + ')'; def = '图片说明';
+    } else {
+      const m = {
+        bold: ['**', '**', '加粗'], italic: ['*', '*', '斜体'], h2: ['## ', '', '标题'],
+        code: ['`', '`', '代码'], quote: ['> ', '', '引用'], ul: ['- ', '', '列表项'],
+        table: ['| 列1 | 列2 |\n| --- | --- |\n| ', ' |  |\n', '内容']
+      }[cmd];
+      if (!m) return;
+      [pre, post, def] = m;
+    }
+    const text = sel || def;
+    ta.value = ta.value.slice(0, s) + pre + text + post + ta.value.slice(t);
+    caret = s + pre.length + text.length + post.length;
+    ta.focus(); ta.setSelectionRange(caret, caret); render();
   });
   $('e-save').addEventListener('click', async () => {
     const title = $('e-title').value.trim();
     if (!title) return toast('请填写标题');
     const slug = $('e-slug').value.trim() || slugify(title) || ('post-' + Date.now());
-    const cats = splitList($('e-cats').value), tags = splitList($('e-tags').value);
+    const newTag = $('e-tag-new').value.trim().replace(/[,，]/g, '');
+    if (newTag) picked.add(newTag);
+    const cats = $('e-cats').value ? [$('e-cats').value] : [];
+    const tags = [...picked];
     const meta2 = {
       title, date: $('e-date').value.trim(), slug, categories: cats, tags,
       cover: $('e-cover').value.trim(), draft: $('e-draft').checked
     };
     if (editorCtx.meta.url) meta2.url = editorCtx.meta.url; // 保留迁移文章的原始 URL
     const content = buildPost(meta2, ta.value);
-    const path = `${dir}/${slug}.md`;
+    const path = editorCtx.path || `content/${dir}/${slug}.md`;
     try {
-      await api('/api/content/' + path, { method: 'PUT', body: JSON.stringify({ content, sha, message: (path ? 'Update ' : 'Create ') + title }) });
+      await api('/api/content/' + path, { method: 'PUT', body: JSON.stringify({ content, sha, message: (sha ? 'Update ' : 'Create ') + title }) });
       toast('已保存，约 1 分钟后生效');
       state.postCache = null;
       await loadTree();
@@ -313,6 +381,7 @@ async function viewEditor(dir, path) {
     } catch (err) { toast('保存失败：' + err.message); }
   });
 }
+window.__new = (dir) => { state.newDir = dir; navigate('new-post'); };
 const splitList = (s) => (s || '').split(/[,，]/).map((x) => x.trim()).filter(Boolean);
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 window.__edit = (dir, path) => viewEditor(dir, decodeURIComponent(path));
@@ -380,21 +449,152 @@ async function viewMedia() {
 window.__copy = (url) => { navigator.clipboard?.writeText('![](' + location.origin + url + ')'); toast('已复制 Markdown 图片语法'); };
 
 /* ---------- 主题切换 ---------- */
+/* ---------- 主题上传（ZIP 主题包，纯前端解压，零外部依赖） ---------- */
+const BUILTIN_THEMES = [
+  { id: 'corporate', name: '企业官网', desc: '大气首屏、数据指标、服务卡片、行动号召，适合公司与产品' },
+  { id: 'blog', name: '个人博客', desc: '清爽阅读、文章列表、作者侧栏与分类，适合长期写作' },
+  { id: 'landing', name: '单页落地', desc: '个人主页 / 作品集，问候、简介、经历时间线、联系方式' }
+];
+
+async function unzipEntries(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('不是有效的 ZIP 文件');
+  const count = dv.getUint16(eocd + 10, true);
+  let ptr = dv.getUint32(eocd + 16, true);
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = dv.getUint16(ptr + 10, true);
+    const csize = dv.getUint32(ptr + 20, true);
+    const nlen = dv.getUint16(ptr + 28, true);
+    const elen = dv.getUint16(ptr + 30, true);
+    const clen = dv.getUint16(ptr + 32, true);
+    const loff = dv.getUint32(ptr + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(ptr + 46, ptr + 46 + nlen));
+    ptr += 46 + nlen + elen + clen;
+    if (name.endsWith('/')) continue;
+    if (dv.getUint32(loff, true) !== 0x04034b50) throw new Error('ZIP 目录损坏');
+    const ln = dv.getUint16(loff + 26, true), le = dv.getUint16(loff + 28, true);
+    const data = u8.subarray(loff + 30 + ln + le, loff + 30 + ln + le + csize);
+    let content;
+    if (method === 0) content = data.slice();
+    else if (method === 8) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压，请使用最新版 Chrome / Edge');
+      const rs = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      content = new Uint8Array(await new Response(rs).arrayBuffer());
+    } else throw new Error('不支持的压缩方式：' + method);
+    out.push({ name, data: content });
+  }
+  if (!out.length) throw new Error('ZIP 中没有可用文件');
+  return out;
+}
+const bytesToB64 = (u8) => {
+  let bin = '';
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+const makeStoreZip = (files) => {
+  const enc = new TextEncoder(), parts = [], cd = [];
+  let offset = 0;
+  for (const [name, text] of files) {
+    const nb = enc.encode(name), db = enc.encode(text);
+    const lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0, true);
+    lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true);
+    lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+    parts.push(lh, db);
+    const ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true);
+    cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true); ch.set(nb, 46);
+    cd.push(ch); offset += lh.length + db.length;
+  }
+  const cdSize = cd.reduce((a, b) => a + b.length, 0);
+  const eo = new Uint8Array(22), ev = new DataView(eo.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...cd, eo], { type: 'application/zip' });
+};
+const SAMPLE_CSS = `/* 示例主题：暗夜极简 —— 覆盖变量即可全局换肤 */
+body[data-theme="midnight"]{
+  --bg:#0f172a; --surface:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
+  --border:#334155; --accent:#38bdf8; --soft:#082f49; --radius:10px;
+  --shadow:0 8px 32px rgba(0,0,0,.35);
+}
+body[data-theme="midnight"] .blog-header{background:rgba(15,23,42,.94)}
+body[data-theme="midnight"] .blog-hero{background:linear-gradient(135deg,#0f172a,#1e293b)}
+body[data-theme="midnight"] .blog-featured,
+body[data-theme="midnight"] .blog-side .panel,
+body[data-theme="midnight"] .post-item,
+body[data-theme="midnight"] .blog-footer{background:#1e293b}
+body[data-theme="midnight"] .blog-hero::after{background:radial-gradient(circle,rgba(56,189,248,.14),transparent 68%)}
+`;
+const SAMPLE_JSON = JSON.stringify({
+  id: 'midnight', name: '暗夜极简', desc: '深色背景 + 天蓝强调色，基于内置博客布局换肤', version: '1.0'
+}, null, 2);
+
+async function uploadThemeZip(file) {
+  const entries = await unzipEntries(await file.arrayBuffer());
+  const text = (u8) => new TextDecoder().decode(u8);
+  const cssEntry = entries.find((e) => e.name.split('/').pop() === 'theme.css');
+  if (!cssEntry) throw new Error('主题包缺少 theme.css');
+  const cfgEntry = entries.find((e) => e.name.split('/').pop() === 'theme.json');
+  let meta = {};
+  if (cfgEntry) { try { meta = JSON.parse(text(cfgEntry.data)); } catch (_) { throw new Error('theme.json 格式错误'); } }
+  let id = String(meta.id || file.name.replace(/\.zip$/i, '') || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-|-$/g, '');
+  if (!id || BUILTIN_THEMES.some((t) => t.id === id)) id = 'theme-' + Date.now().toString(36);
+  const allowed = entries.filter((e) => {
+    const base = e.name.split('/').pop();
+    return base === 'theme.css' || base === 'theme.json' || /^preview\.(png|jpe?g|gif|webp|svg)$/i.test(base);
+  });
+  const files = [];
+  for (const e of allowed) {
+    const base = e.name.split('/').pop();
+    const target = base === 'theme.css' ? 'theme.css' : (base === 'theme.json' ? 'theme.json' : base.replace(/\.jpeg$/i, '.jpg'));
+    await api('/api/content/static/themes/' + id + '/' + target, {
+      method: 'PUT', body: JSON.stringify({ base64: bytesToB64(e.data), message: 'Upload theme ' + id + '/' + target })
+    });
+    files.push(target);
+  }
+  const custom = state.siteCfg.data.custom_themes || [];
+  const entry = { id, name: meta.name || id, desc: meta.desc || meta.description || '', version: meta.version || '1.0', files };
+  const idx = custom.findIndex((x) => x.id === id);
+  idx >= 0 ? (custom[idx] = entry) : custom.push(entry);
+  state.siteCfg.data.custom_themes = custom;
+  await saveSiteCfg('Add theme ' + id);
+  return entry;
+}
+
 async function viewThemes() {
   const cur = state.siteCfg.data.theme || 'corporate';
-  const themes = [
-    { id: 'corporate', name: '企业官网', desc: '大气首屏、数据指标、服务卡片、行动号召，适合公司与产品' },
-    { id: 'blog', name: '个人博客', desc: '清爽阅读、文章列表、作者侧栏与分类，适合长期写作' },
-    { id: 'landing', name: '单页落地', desc: '个人主页 / 作品集，问候、简介、经历时间线、联系方式' }
-  ];
+  const custom = state.siteCfg.data.custom_themes || [];
   $('main').innerHTML = `
     <h1>外观 · 主题</h1>
     <p class="muted">点击卡片切换，全站自适应；保存后约 1 分钟重建生效。主题内容可在「站点设置」里替换图文。</p>
     <div class="theme-grid">
-      ${themes.map((t) => `<div class="theme-card theme-${t.id} ${cur === t.id ? 'active' : ''}" data-t="${t.id}">
+      ${BUILTIN_THEMES.map((t) => `<div class="theme-card theme-${t.id} ${cur === t.id ? 'active' : ''}" data-t="${t.id}">
         <div class="theme-thumb"><div class="bar"></div><div class="big"></div><div class="line"></div><div class="line" style="width:70%"></div></div>
         <div class="theme-info"><b>${t.name} ${cur === t.id ? '✓ 当前' : ''}</b><span>${t.desc}</span></div>
       </div>`).join('')}
+      ${custom.map((t) => `<div class="theme-card theme-custom ${cur === t.id ? 'active' : ''}" data-t="${esc(t.id)}">
+        <div class="theme-thumb" style="background:linear-gradient(135deg,#0f172a,#1e3a5f);padding:0">${(t.files || []).some((f) => /^preview\./.test(f)) ? `<img src="/themes/${esc(t.id)}/${(t.files || []).find((f) => /^preview\./.test(f))}" alt="" style="width:100%;height:100%;object-fit:cover">` : '<div class="bar"></div><div class="big"></div><div class="line"></div>'}</div>
+        <div class="theme-info"><b>${esc(t.name)} ${cur === t.id ? '✓ 当前' : ''}</b><span>${esc(t.desc || '自定义主题')} · v${esc(t.version || '1.0')}</span>
+          <div class="row-actions" style="margin-top:8px">
+            <button class="btn btn-sm" onclick="event.stopPropagation();window.__editCss('${esc(t.id)}')">编辑 CSS</button>
+            <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();window.__delTheme('${esc(t.id)}')">删除</button>
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="panel" style="margin-top:18px">
+      <h2>上传自定义主题（ZIP）</h2>
+      <p class="muted" style="margin:0 0 12px">把 <code>theme.css</code>（必需）、<code>theme.json</code>（可选：id / name / desc / version）、<code>preview.png</code>（可选）打包成 ZIP 上传。CSS 可直接覆盖内置变量 <code>--bg / --surface / --text / --muted / --border / --accent</code> 实现一键换肤，也可用 <code>body[data-theme="你的主题ID"]</code> 精确控制。</p>
+      <div class="upload-zone" id="theme-drop">点击选择 ZIP 主题包，或拖拽到此处（≤ 4MB）<br><input type="file" id="theme-zip" accept=".zip,application/zip" hidden></div>
+      <div class="actions"><button class="btn" id="theme-sample">下载示例主题包（暗夜极简）</button></div>
     </div>`;
   document.querySelectorAll('.theme-card').forEach((card) => card.addEventListener('click', async () => {
     const t = card.dataset.t;
@@ -403,7 +603,58 @@ async function viewThemes() {
     try { await saveSiteCfg('Switch theme to ' + t); toast('主题已切换，约 1 分钟后生效'); navigate('themes'); }
     catch (e) { toast('切换失败：' + e.message); }
   }));
+  const input = $('theme-zip'), zone = $('theme-drop');
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; });
+  zone.addEventListener('dragleave', () => { zone.style.borderColor = ''; });
+  zone.addEventListener('drop', (e) => { e.preventDefault(); zone.style.borderColor = ''; if (e.dataTransfer.files[0]) doUpload(e.dataTransfer.files[0]); });
+  input.addEventListener('change', () => { if (input.files[0]) doUpload(input.files[0]); input.value = ''; });
+  async function doUpload(file) {
+    if (file.size > 4 * 1024 * 1024) return toast('主题包不能超过 4MB');
+    zone.textContent = '正在解压并上传主题…';
+    try {
+      const entry = await uploadThemeZip(file);
+      toast('主题「' + entry.name + '」已上传，点卡片即可切换');
+      navigate('themes');
+    } catch (err) { toast('上传失败：' + err.message); zone.textContent = '点击选择 ZIP 主题包，或拖拽到此处（≤ 4MB）'; }
+  }
+  $('theme-sample').addEventListener('click', () => {
+    const blob = makeStoreZip([['midnight/theme.css', SAMPLE_CSS], ['midnight/theme.json', SAMPLE_JSON]]);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'xinpress-theme-midnight.zip'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
 }
+window.__editCss = async (id) => {
+  const path = 'static/themes/' + id + '/theme.css';
+  const d = await api('/api/content/' + path);
+  $('main').innerHTML = `
+    <h1>编辑主题样式 · ${esc(id)}</h1>
+    <div class="panel">
+      <label>theme.css（建议用 body[data-theme="${esc(id)}"] 限定作用域，避免影响内置主题）</label>
+      <textarea id="css-edit" class="md-area" style="min-height:460px">${esc(d.content)}</textarea>
+      <div class="actions"><button class="btn btn-primary" id="css-save">保存样式</button>
+        <button class="btn" onclick="window.__nav('themes')">返回主题</button></div>
+    </div>`;
+  $('css-save').addEventListener('click', async () => {
+    try {
+      await api('/api/content/' + path, { method: 'PUT', body: JSON.stringify({ content: $('css-edit').value, sha: d.sha, message: 'Update theme CSS ' + id }) });
+      toast('样式已保存，约 1 分钟后生效'); navigate('themes');
+    } catch (e) { toast('保存失败：' + e.message); }
+  });
+};
+window.__delTheme = async (id) => {
+  if (!confirm('确定删除主题「' + id + '」及其样式文件？')) return;
+  try {
+    await loadTree();
+    const files = state.files.filter((f) => f.path.startsWith('static/themes/' + id + '/'));
+    for (const f of files) await api('/api/content/' + f.path + '?sha=' + encodeURIComponent(f.sha), { method: 'DELETE' });
+    state.siteCfg.data.custom_themes = (state.siteCfg.data.custom_themes || []).filter((x) => x.id !== id);
+    if (state.siteCfg.data.theme === id) state.siteCfg.data.theme = 'corporate';
+    await saveSiteCfg('Remove theme ' + id);
+    toast('主题已删除'); navigate('themes');
+  } catch (e) { toast('删除失败：' + e.message); }
+};
 
 /* ---------- 站点设置（含三套主题的图文替换） ---------- */
 async function viewSite() {
@@ -417,6 +668,8 @@ async function viewSite() {
       ${field('site.footer', '页脚版权', d.site.footer)}
       ${field('site.icp', 'ICP 备案号（可留空）', d.site.icp)}
       ${field('site.logo', 'Logo 图片 URL（可留空）', d.site.logo)}
+      <label>分类管理（逗号分隔；分类在此单独维护，写文章时只能从中选择）</label>
+      <input id="site-cats" type="text" value="${esc((d.taxonomies?.categories || []).join(', '))}" placeholder="例如：技术, 生活, 随笔">
     </div>
     <div class="panel"><h2>企业官网主题内容</h2>
       ${field('corporate.hero.eyebrow', '首屏标签', d.corporate.hero.eyebrow)}
@@ -451,6 +704,8 @@ async function viewSite() {
     <div class="actions"><button class="btn btn-primary" id="site-save">保存全部设置</button></div>`;
   $('site-save').addEventListener('click', async () => {
     document.querySelectorAll('[data-k]').forEach((el) => setPath(state.siteCfg.data, el.dataset.k, el.value));
+    state.siteCfg.data.taxonomies = state.siteCfg.data.taxonomies || {};
+    state.siteCfg.data.taxonomies.categories = splitList($('site-cats').value);
     try { await saveSiteCfg('Update site settings'); toast('设置已保存，约 1 分钟后生效'); }
     catch (e) { toast('保存失败：' + e.message); }
   });

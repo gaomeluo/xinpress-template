@@ -1,4 +1,5 @@
 {{ define "main" }}
 {{- $theme := .Site.Data.site.theme | default "corporate" -}}
+{{- if not (in (slice "corporate" "blog" "landing") $theme) }}{{ $theme = "blog" }}{{ end -}}
 {{ partial (printf "themes/%s/home.html" $theme) . }}
 {{ end }}

@@ -1,6 +1,9 @@
 {{- $cfg := .Site.Data.site -}}
 {{- $isPreview := eq .Params.preview true -}}
 {{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
+{{- $builtin := in (slice "corporate" "blog" "landing") $theme -}}
+{{- $baseTheme := $theme -}}
+{{- if not $builtin }}{{ $baseTheme = "blog" }}{{ end -}}
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="{{ $theme }}">
 <head>
@@ -8,23 +11,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
-  <link rel="stylesheet" href="/css/base.css?v=20261225f">
+  <link rel="stylesheet" href="/css/base.css?v=20261225g">
   {{ if $isPreview }}
-  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225f">
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225f">
-  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225f">
+  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261225g">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225g">
+  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225g">
+  {{ else if not $builtin }}
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261225g">
+  <link rel="stylesheet" href="/themes/{{ $theme }}/theme.css?v=20261225g">
   {{ else }}
-  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225f">
+  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261225g">
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
 </head>
-<body data-theme="{{ $theme }}"{{ if $isPreview }} data-preview="1"{{ end }}>
-  {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $theme) . }}{{ end }}
+<body data-theme="{{ $theme }}"{{ if not $builtin }} data-custom-theme="1"{{ end }}{{ if $isPreview }} data-preview="1"{{ end }}>
+  {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $baseTheme) . }}{{ end }}
   <main>
     {{ block "main" . }}{{ end }}
   </main>
-  {{ if not $isPreview }}{{ partial (printf "themes/%s/footer.html" $theme) . }}{{ end }}
+  {{ if not $isPreview }}{{ partial (printf "themes/%s/footer.html" $baseTheme) . }}{{ end }}
   {{ if not $isPreview }}
   <script>
   (function(){

@@ -6,10 +6,15 @@ const bustCache = async (env) => {
   try { if (env.XINPRESS_KV) await env.XINPRESS_KV.delete(postsCacheKey(env)); } catch (_) {}
 };
 
-const ALLOW_PREFIX = ['content/', 'data/', 'static/uploads/'];
+const ALLOW_PREFIX = ['content/', 'data/', 'static/uploads/', 'static/themes/'];
+const BIN_EXT = /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf)$/i;
 const safePath = (p) => {
   p = decodeURIComponent(p).replace(/^\/+/, '');
   if (!p || p.includes('..') || !ALLOW_PREFIX.some((x) => p.startsWith(x))) return null;
+  // 主题包仅允许样式、配置与预览图，禁止脚本/HTML，避免任意代码注入
+  if (p.startsWith('static/themes/')) {
+    if (!/^static\/themes\/[a-z0-9_-]+\/(theme\.css|theme\.json|preview\.(png|jpe?g|gif|webp|svg))$/i.test(p)) return null;
+  }
   return p;
 };
 
@@ -35,20 +40,25 @@ export async function onRequest({ request, env }) {
   if (method === 'GET') {
     const r = await getFile(env, p);
     if (!r.ok) return json({ error: '文件不存在或读取失败', detail: r.data }, r.status);
-    const content = r.data.content
-      ? new TextDecoder().decode(Uint8Array.from(atob(r.data.content.replace(/\n/g, '')), (c) => c.charCodeAt(0)))
-      : '';
+    const raw = r.data.content ? r.data.content.replace(/\n/g, '') : '';
+    if (BIN_EXT.test(p)) return json({ path: p, sha: r.data.sha, base64: raw, encoding: 'base64' });
+    const content = raw ? new TextDecoder().decode(Uint8Array.from(atob(raw), (c) => c.charCodeAt(0))) : '';
     return json({ path: p, sha: r.data.sha, content });
   }
 
   if (method === 'PUT') {
     let body;
     try { body = await request.json(); } catch (_) { return json({ error: '请求格式错误' }, 400); }
-    const content = body.content ?? '';
-    const bytes = new TextEncoder().encode(content);
-    let bin = '';
-    for (const b of bytes) bin += String.fromCharCode(b);
-    const b64 = btoa(bin);
+    let b64;
+    if (typeof body.base64 === 'string') {
+      b64 = body.base64.replace(/\s/g, '');
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(b64)) return json({ error: '文件内容格式错误' }, 400);
+    } else {
+      const bytes = new TextEncoder().encode(body.content ?? '');
+      let bin = '';
+      for (const b of bytes) bin += String.fromCharCode(b);
+      b64 = btoa(bin);
+    }
     const r = await putFile(env, p, b64, body.message || 'Update ' + p, body.sha || undefined);
     if (!r.ok) return json({ error: '保存失败', detail: r.data }, r.status);
     await bustCache(env);

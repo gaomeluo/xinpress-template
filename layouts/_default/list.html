@@ -1,6 +1,7 @@
 {{ define "main" }}
 {{- $cfg := .Site.Data.site -}}
 {{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
+{{- if not (in (slice "corporate" "blog" "landing") $theme) }}{{ $theme = "blog" }}{{ end -}}
 {{- $all := where .Site.RegularPages "Section" "posts" -}}
 {{- if eq .Kind "term" }}{{ $all = .Pages }}{{ end -}}
 {{- $total := $all | len -}}

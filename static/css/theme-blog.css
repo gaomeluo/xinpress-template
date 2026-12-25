@@ -1,14 +1,14 @@
 /* 个人博客 · 纸感杂志风 */
-body[data-theme=blog]{
+body[data-theme=blog],body[data-custom-theme]{
   --bg:#faf9f7; --surface:#fff; --text:#1c1917; --muted:#78716c;
   --border:#ece7df; --accent:#b45309; --soft:#fff7ec; --radius:14px;
   --shadow:0 6px 30px rgba(60,40,20,.05);
   --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
 }
-body[data-theme=blog] .btn-primary{background:var(--accent)}
-body[data-theme=blog] .btn-primary:hover{background:#92400e}
-body[data-theme=blog] .kicker{color:var(--accent)}
-body[data-theme=blog] .tag{background:var(--soft);color:var(--accent);font-weight:600}
+body[data-theme=blog],body[data-custom-theme] .btn-primary{background:var(--accent)}
+body[data-theme=blog],body[data-custom-theme] .btn-primary:hover{background:#92400e}
+body[data-theme=blog],body[data-custom-theme] .kicker{color:var(--accent)}
+body[data-theme=blog],body[data-custom-theme] .tag{background:var(--soft);color:var(--accent);font-weight:600}
 
 /* 顶栏 */
 .blog-header{background:rgba(250,249,247,.92);border-bottom:1px solid var(--border)}

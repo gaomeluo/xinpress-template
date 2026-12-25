@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{- $cfg := .Site.Data.site -}}
 {{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
-{{- if eq $theme "landing" }}{{ $theme = "blog" }}{{ end -}}
+{{- if not (in (slice "corporate" "blog") $theme) }}{{ $theme = "blog" }}{{ end -}}
 {{ partial (printf "themes/%s/single.html" $theme) . }}
 {{ end }}
