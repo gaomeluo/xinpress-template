@@ -1,46 +1,33 @@
+# Cloudflare Pages 自定义响应头
+# 策略与么罗博客 blog.gaomeluo.com 保持一致：
+#   后台 / 编辑器整套实时拉取最新版本（no-cache），其余静态资源保守兜底缓存 300 秒。
+#   /api/* 由 Functions 各自设置 Cache-Control: no-store，不在此重复。
+
 # 全站基础安全头
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
-# HTML 页面：短缓存 + 必须重验证，保证后台保存后及时更新
-/
-  Cache-Control: public, max-age=0, must-revalidate
-/*.html
-  Cache-Control: public, max-age=0, must-revalidate
-/posts/*
-  Cache-Control: public, max-age=0, must-revalidate
-/page/*
-  Cache-Control: public, max-age=0, must-revalidate
-/archives/*
-  Cache-Control: public, max-age=0, must-revalidate
-/categories/*
-  Cache-Control: public, max-age=0, must-revalidate
-/tags/*
-  Cache-Control: public, max-age=0, must-revalidate
+# 后台整套：HTML + CSS / JS / 缩略图都必须实时拿最新版本
+/admin/*
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
 
-# 主站静态资源（带版本号）：长缓存 immutable，避免每次回源 GitHub
-/css/*
-  Cache-Control: public, max-age=31536000, immutable
-/admin/*.css
-  Cache-Control: public, max-age=31536000, immutable
-/admin/*.js
-  Cache-Control: public, max-age=31536000, immutable
+# 兼容旧编辑器路由（若从么罗博客迁移，/editor 会跳转到 /admin/）
+/editor
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+/editor.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+/editor.css
+  Cache-Control: no-cache, no-store, must-revalidate
+/editor.js
+  Cache-Control: no-cache, no-store, must-revalidate
 
-# 单页落地资源（图片 / 字体 / CSS / JS）：一年强缓存，边缘直出
-/lxx/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-
-# RSS / sitemap
-/index.xml
-  Cache-Control: public, max-age=3600
-
-# 后台缩略图与默认封面
-/admin/thumbs/*
-  Cache-Control: public, max-age=3600
-/images/*
-  Cache-Control: public, max-age=3600
-/blog/*
-  Cache-Control: public, max-age=31536000, immutable
-/themes/*
-  Cache-Control: public, max-age=0, must-revalidate
+# 全站静态资源兜底缓存（与么罗博客一致）
+/*
+  Cache-Control: public, max-age=300
