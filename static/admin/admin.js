@@ -12,7 +12,8 @@ let state = { status: {}, files: [], siteCfg: null };
 
 /* ---------- 启动 ---------- */
 async function boot() {
-  try { state.status = await api('/api/auth/status'); } catch (e) { return showGateError('无法连接后端：' + e.message); }
+  try { state.status = await api('/api/auth/status'); }
+  catch (e) { showGate(); return showGateError('无法连接后端：' + e.message); }
   configGate();
   if (state.status.loggedIn) enterApp(); else showGate();
 }
@@ -28,9 +29,13 @@ function configGate() {
   $('gate-demo').hidden = !(isDemo && !init);
 }
 function showGateError(msg) { $('gate-err').textContent = msg; $('gate-err').hidden = false; }
-function showGate() { $('gate').hidden = false; $('app').hidden = true; }
+function showGate() {
+  $('gate').hidden = false; $('gate').style.display = 'flex';
+  $('app').hidden = true; $('app').style.display = 'none';
+}
 function enterApp() {
-  $('gate').hidden = true; $('app').hidden = false;
+  $('gate').hidden = true; $('gate').style.display = 'none';
+  $('app').hidden = false; $('app').style.display = 'block';
   $('who').textContent = state.status.username || '';
   navigate('dashboard');
 }
@@ -385,6 +390,7 @@ async function viewSite() {
       ${field('blog.avatar', '头像 URL', d.blog.avatar)}
     </div>
     <div class="panel"><h2>单页落地主题内容（图文可替换）</h2>
+      ${field('landing.logo', 'Logo 图片 URL', d.landing.logo)}
       ${field('landing.hero.greeting', '问候语', d.landing.hero.greeting)}
       ${field('landing.hero.name_prefix', '自我介绍前缀', d.landing.hero.name_prefix)}
       ${field('landing.hero.name', '名字', d.landing.hero.name)}

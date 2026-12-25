@@ -8,13 +8,17 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
-html{scroll-behavior:smooth}
-.xp-pane{position:relative;min-height:100vh}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 var(--sans);-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;overflow-x:hidden}
+.xp-pane{position:relative;min-height:100vh;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
-img{max-width:100%;height:auto}
+/* 全局图片硬约束：任何尺寸图片都不得撑破容器 */
+img{max-width:100% !important;height:auto}
+svg,video,iframe,canvas{max-width:100%}
 .container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+/* Grid/Flex 子项防撑破 */
+.container>*,.blog-layout>*,.blog-main,.post-info,.bf-body,.card,.panel{min-width:0}
 .muted{color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 22px;border-radius:8px;font-size:14px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:.18s}
 .btn:hover{text-decoration:none;transform:translateY(-1px)}

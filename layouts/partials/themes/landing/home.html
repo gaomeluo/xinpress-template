@@ -1,32 +1,22 @@
-{{- $l := .Site.Data.site.landing -}}
-<section class="hero" id="top">
-  <div class="container hero-inner">
-    <div class="hero-text">
-      <p class="greeting">{{ $l.hero.greeting }}</p>
-      <h1>{{ $l.hero.name_prefix }} <span class="hl">{{ $l.hero.name }}</span></h1>
-      <p class="intro">{{ $l.hero.intro }}</p>
-      <a class="btn btn-primary" href="{{ $l.hero.button_url }}">{{ $l.hero.button_text }}</a>
-    </div>
-    <div class="hero-portrait">
-      {{ with $l.hero.avatar }}<img src="{{ . }}" alt="{{ $l.hero.name }}">{{ else }}
-      <div class="portrait-photo"><span>{{ substr $l.hero.name 0 1 }}</span></div>{{ end }}
-    </div>
-  </div>
-</section>
-
-<section class="section" id="about"><div class="container about-grid">
-  <div class="about-text"><span class="kicker">ABOUT</span><h2>{{ $l.about.title }}</h2><p>{{ $l.about.body }}</p></div>
-  <div class="about-img">{{ with $l.about.image }}<img src="{{ . }}" alt="">{{ else }}<div class="img-placeholder">✦</div>{{ end }}</div>
-</div></section>
-
-<section class="section alt" id="timeline"><div class="container">
-  <span class="kicker">JOURNEY</span><h2>一路走来</h2>
-  <div class="timeline">
-    {{ range $l.timeline }}<div class="tl-item"><div class="tl-era">{{ .era }}</div><div class="tl-desc">{{ .desc }}</div></div>{{ end }}
-  </div>
-</div></section>
-
-<section class="cta" id="contact"><div class="container">
-  <h2>{{ $l.contact.title }}</h2><p>{{ $l.contact.note }}</p>
-  <a class="btn btn-primary" href="mailto:{{ $l.contact.email }}">{{ $l.contact.email }}</a>
-</div></section>
+{{/* 单页落地 = 1:1 拷贝的个人主页 /lxx/，用 iframe 隔离其独立 CSS/JS，后台可改文字与图片 */}}
+<div class="xp-landing-wrap" style="margin:0;padding:0;width:100%;overflow:hidden">
+  <iframe id="xp-lxx-frame" src="/lxx/" title="个人主页" scrolling="no"
+    style="display:block;width:100%;border:0;min-height:100vh"></iframe>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('xp-lxx-frame');
+  if(!f) return;
+  function fit(){
+    try{
+      var d=f.contentDocument;
+      if(!d||!d.body) return;
+      var h=Math.max(d.body.scrollHeight,d.documentElement.scrollHeight,900);
+      f.style.height=h+'px';
+    }catch(e){ f.style.height='2400px'; }
+  }
+  f.addEventListener('load',function(){ fit(); setTimeout(fit,400); setTimeout(fit,1500); });
+  window.addEventListener('resize',fit);
+  setInterval(fit,2500);
+})();
+</script>
