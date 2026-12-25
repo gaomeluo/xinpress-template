@@ -25,7 +25,9 @@ jobs:
           # 客户标准系统默认不设置，产物中完全不含演示站按钮与演示脚本。
           HUGO_PARAMS_DEMO: ${{ vars.DEMO_SITE }}
         run: hugo --minify --cleanDestinationDir
+      # 标准系统默认只做 Hugo 构建校验；配置 Actions Variable CF_PAGES_PROJECT 后才自动部署
       - name: Deploy
+        if: ${{ vars.CF_PAGES_PROJECT != '' }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
