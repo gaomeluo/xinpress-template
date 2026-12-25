@@ -22,6 +22,39 @@ const api = async (path, opts = {}) => {
 const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); };
 let state = { status: {}, files: [], siteCfg: null, postCache: null };
 
+/* ---------- 统一图片上传：优先外部图床（粘贴截图自动上传），否则本地媒体库 ---------- */
+async function uploadImages(files) {
+  if (!state.siteCfg) { try { await loadSiteCfg(); } catch (_) {} }
+  const host = state.siteCfg?.data?.imageHost;
+  if (host && host.enabled && host.url) {
+    const fd = new FormData();
+    for (const f of files) {
+      const ext = ((f.type || '').split('/')[1] || 'png').replace('jpeg', 'jpg');
+      const name = f.name || ('paste-' + new Date().toISOString().replace(/[:.]/g, '-') + '.' + ext);
+      fd.append('files', f, name);
+    }
+    let r;
+    try { r = await fetch(host.url, { method: 'POST', body: fd }); }
+    catch (e) { throw new Error('无法连接图床，请检查网络'); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('上传失败 HTTP ' + r.status));
+    if (!j.ok || !Array.isArray(j.uploaded) || !j.uploaded.length) throw new Error('图床上传返回异常');
+    return j.uploaded.map((u) => u.url);
+  }
+  const urls = [];
+  for (const f of files) {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const rd = new FileReader();
+      rd.onload = () => resolve(rd.result);
+      rd.onerror = reject;
+      rd.readAsDataURL(f);
+    });
+    const d = await api('/api/media', { method: 'POST', body: JSON.stringify({ dataUrl, name: (f.name || 'image').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '') }) });
+    urls.push(d.url);
+  }
+  return urls;
+}
+
 /* ---------- 启动 ---------- */
 async function boot() {
   try { state.status = await api('/api/auth/status'); }
@@ -470,6 +503,27 @@ async function viewEditor(dir, path) {
     ta.setSelectionRange(c, c);
     pushUndo(); render();
   };
+  // 剪贴板粘贴截图自动上传到图床（与么罗博客一致；非图片粘贴走默认行为）
+  ta.addEventListener('paste', async (e) => {
+    const cd = e.clipboardData;
+    if (!cd || !cd.items) return;
+    const files = [];
+    for (const it of cd.items) {
+      if (it.kind === 'file' && /^image\//.test(it.type)) {
+        const f = it.getAsFile();
+        if (f && f.size) files.push(f);
+      }
+    }
+    if (!files.length) return;
+    e.preventDefault();
+    toast('图片上传中…（' + files.length + ' 张）');
+    try {
+      const urls = await uploadImages(files);
+      replaceSel(urls.map((u) => '![](' + u + ')\n').join(''), '', '');
+      toast('已上传并插入 ' + urls.length + ' 张图片');
+    } catch (err) { toast('上传失败：' + err.message); }
+  });
+
   const prefixLines = (prefix, def) => {
     const s = ta.selectionStart, t = ta.selectionEnd;
     const ls = ta.value.lastIndexOf('\n', s - 1) + 1;
@@ -496,18 +550,14 @@ async function viewEditor(dir, path) {
     modal.hidden = false;
     $('md-url').focus();
     $('md-pick').addEventListener('click', () => $('md-file').click());
-    $('md-file').addEventListener('change', (e) => {
+    $('md-file').addEventListener('change', async (e) => {
       const file = e.target.files[0]; if (!file) return;
       $('md-msg').textContent = '上传中…';
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const d = await api('/api/media', { method: 'POST', body: JSON.stringify({ dataUrl: reader.result, name: file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '') }) });
-          $('md-url').value = d.url; $('md-msg').textContent = '上传成功';
-          loadTree();
-        } catch (err) { $('md-msg').textContent = '上传失败：' + err.message; }
-      };
-      reader.readAsDataURL(file);
+      try {
+        const urls = await uploadImages([file]);
+        $('md-url').value = urls[0]; $('md-msg').textContent = '上传成功';
+        loadTree();
+      } catch (err) { $('md-msg').textContent = '上传失败：' + err.message; }
     });
     const close = () => { modal.hidden = true; };
     $('ed-modal-close').onclick = close; $('md-cancel').onclick = close;
@@ -655,14 +705,10 @@ async function viewMedia() {
   $('up-file').addEventListener('change', async (e) => {
     const file = e.target.files[0]; if (!file) return;
     toast('上传中…');
-    const reader = new FileReader();
-    reader.onload = async () => {
-      try {
-        const d = await api('/api/media', { method: 'POST', body: JSON.stringify({ dataUrl: reader.result, name: file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '') }) });
-        toast('上传成功：' + d.url); await loadTree(); navigate('media');
-      } catch (err) { toast('上传失败：' + err.message); }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const urls = await uploadImages([file]);
+      toast('上传成功：' + urls[0]); await loadTree(); navigate('media');
+    } catch (err) { toast('上传失败：' + err.message); }
   });
 }
 window.__copy = (url) => { navigator.clipboard?.writeText('![](' + location.origin + url + ')'); toast('已复制 Markdown 图片语法'); };
@@ -1098,6 +1144,11 @@ async function viewSite() {
       ${field('site.icp', 'ICP 备案号（可留空）', d.site.icp)}
       ${field('site.logo', 'Logo 图片 URL（可留空）', d.site.logo)}
       <p class="muted" style="margin:12px 0 0">分类在左侧「🗂 分类」中单独管理，支持自定义标题与 URL 路径。</p>
+    </div>
+    <div class="panel"><h2>图片上传 / 图床</h2>
+      <p class="muted" style="margin:0 0 12px">启用外部图床后，写作时<strong>粘贴截图自动上传</strong>，选图也直接上传并返回永久外链（如 <code>https://img.inurl.link/api/paste-upload</code>）；关闭则存入本站媒体库。</p>
+      <label class="nav-blank" style="display:inline-flex;margin-bottom:10px"><input type="checkbox" data-k="imageHost.enabled" ${d.imageHost?.enabled ? 'checked' : ''}> 启用外部图床（粘贴截图自动上传）</label>
+      ${field('imageHost.url', '图床上传接口 URL', d.imageHost?.url)}
     </div>
     ${navPanel('main', '顶部导航栏 · 企业官网 / 个人博客', d.nav)}
     ${navPanel('landing', '顶部导航栏 · 单页落地', d.landing?.nav)}
