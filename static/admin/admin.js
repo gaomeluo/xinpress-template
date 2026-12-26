@@ -1168,6 +1168,15 @@ async function viewSite() {
       <label class="nav-blank" style="display:inline-flex;margin-bottom:10px"><input type="checkbox" data-k="imageHost.enabled" ${d.imageHost?.enabled ? 'checked' : ''}> 启用外部图床（粘贴截图自动上传）</label>
       ${field('imageHost.url', '图床上传接口 URL', d.imageHost?.url)}
     </div>
+    <div class="panel"><h2>右侧栏模块（博客首页 / 分类页 / 文章页）</h2>
+      <p class="muted" style="margin:0 0 12px">勾选需要显示的右侧栏模块，取消勾选即隐藏；全部取消时正文自动占满宽度。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px 22px">
+        <label class="nav-blank" style="display:inline-flex"><input type="checkbox" data-k="sidebar.author" ${d.sidebar?.author !== false ? 'checked' : ''}> 博主卡片（横幅 / 头像 / 社交按钮）</label>
+        <label class="nav-blank" style="display:inline-flex"><input type="checkbox" data-k="sidebar.recent" ${d.sidebar?.recent !== false ? 'checked' : ''}> 最新文章</label>
+        <label class="nav-blank" style="display:inline-flex"><input type="checkbox" data-k="sidebar.tags" ${d.sidebar?.tags !== false ? 'checked' : ''}> 标签云</label>
+        <label class="nav-blank" style="display:inline-flex"><input type="checkbox" data-k="sidebar.categories" ${d.sidebar?.categories !== false ? 'checked' : ''}> 分类目录</label>
+      </div>
+    </div>
     ${navPanel('main', '顶部导航栏 · 企业官网 / 个人博客', d.nav)}
     ${navPanel('landing', '顶部导航栏 · 单页落地', d.landing?.nav)}
     <div class="panel"><h2>文章评论区（Giscus · GitHub Discussions 驱动）</h2>

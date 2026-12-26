@@ -1,7 +1,20 @@
 {{- $cfg := .Site.Data.site -}}
 {{- $blog := $cfg.blog -}}
+{{- $sb := $cfg.sidebar -}}
+{{- $authorOn := true -}}
+{{- $recentOn := true -}}
+{{- $tagsOn := true -}}
+{{- $catsOn := true -}}
+{{- with $sb -}}
+  {{- if isset . "author" }}{{ $authorOn = .author }}{{ end -}}
+  {{- if isset . "recent" }}{{ $recentOn = .recent }}{{ end -}}
+  {{- if isset . "tags" }}{{ $tagsOn = .tags }}{{ end -}}
+  {{- if isset . "categories" }}{{ $catsOn = .categories }}{{ end -}}
+{{- end -}}
+{{- if or $authorOn $recentOn $tagsOn $catsOn -}}
 <aside class="blog-side gml-side" id="secondary" role="complementary">
-  {{/* 博主卡片：博主卡片（背景横幅 + 圆形头像 + 社交按钮）（背景横幅 + 圆形头像 + 主页/GitHub/QQ） */}}
+  {{- if $authorOn }}
+  {{/* 博主卡片：背景横幅 + 圆形头像 + 社交按钮 */}}
   <section class="widget gml-widget">
     <div class="info-header" style="background-image:url(/bing-image)">
       <span class="info-header-img">
@@ -12,25 +25,35 @@
       {{ range $blog.social }}<a href="{{ .url | safeURL }}" target="_blank" rel="noopener">{{ .label }}</a>{{ end }}
     </div>
   </section>
+  {{- end }}
 
+  {{- if $recentOn }}
   <section class="widget gml-widget">
     <h3 class="widget-title">最新文章</h3>
     <ul class="widget-list">
       {{ range first 8 (where .Site.RegularPages "Section" "posts") }}<li><a href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a></li>{{ end }}
     </ul>
   </section>
+  {{- end }}
 
+  {{- if $tagsOn }}
   <section class="widget gml-widget">
     <h3 class="widget-title">标签云</h3>
     <div class="tag-cloud gml-tag-cloud">
       {{ range .Site.Taxonomies.tags.Alphabetical }}<a class="{{ if ge .Count 10 }}t-lg{{ else if ge .Count 3 }}t-md{{ else }}t-sm{{ end }}" href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }}</a>{{ end }}
     </div>
   </section>
+  {{- end }}
 
+  {{- if $catsOn }}
   <section class="widget gml-widget">
     <h3 class="widget-title">分类目录</h3>
     <ul class="widget-list">
       {{ range .Site.Taxonomies.categories }}<li><a href="{{ .Page.RelPermalink }}" target="_blank" rel="noopener">{{ .Page.Title }}</a><span class="gml-count">{{ .Count }}</span></li>{{ end }}
     </ul>
   </section>
+  {{- end }}
 </aside>
+{{- else -}}
+<style>.blog-layout{grid-template-columns:minmax(0,1fr)}</style>
+{{- end -}}

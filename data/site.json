@@ -231,5 +231,11 @@
   "imageHost": {
     "enabled": false,
     "url": ""
+  },
+  "sidebar": {
+    "author": true,
+    "recent": true,
+    "tags": true,
+    "categories": true
   }
 }
