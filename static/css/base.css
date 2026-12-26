@@ -21,6 +21,9 @@ html{scroll-behavior:smooth;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
+/* 仅文章正文内的锚链用蓝色并带下划线，便于与黑色正文区分；其余位置不变 */
+.content a{color:#2563eb;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(37,99,235,.4)}
+.content a:hover{color:#1d4ed8;text-decoration-color:#1d4ed8}
 /* 全局图片硬约束：任何尺寸图片都不得撑破容器 */
 img{max-width:100% !important;height:auto}
 svg,video,iframe,canvas{max-width:100%}
