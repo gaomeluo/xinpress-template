@@ -500,16 +500,37 @@ async function viewEditor(dir, path) {
       if (undoStack[undoStack.length - 1] !== ta.value) { undoStack.push(ta.value); if (undoStack.length > 60) undoStack.shift(); redoStack.length = 0; }
     }, 350);
   };
-  // 双栏滚动：仅由编辑区单向驱动预览，绝不反写 textarea.scrollTop，
-  // 避免双向同步互相触发导致打字时输入框自动下滑 / 跳到结尾
+  // 双栏按「源行号」精确对齐：预览每个块带 data-ln，绝不反写 textarea.scrollTop。
+  // 即使在文章中部插入链接/图片导致字符数变化，改动点之后也不会累积错位；打字也不会自动下滑。
+  const mdLineHeight = () => parseFloat(getComputedStyle(ta).lineHeight) || 25.65;
   function syncPreviewScroll() {
-    const fromRange = Math.max(1, ta.scrollHeight - ta.clientHeight);
-    const toRange = Math.max(0, pv.scrollHeight - pv.clientHeight);
-    const target = (ta.scrollTop / fromRange) * toRange;
+    const lh = mdLineHeight();
+    const topLine = ta.scrollTop / lh;
+    const blocks = pv.querySelectorAll('[data-ln]');
+    if (!blocks.length) { if (pv.scrollTop) pv.scrollTop = 0; return; }
+    // 编辑区到达顶/底时，预览同步到顶/底，避免末行留白
+    if (ta.scrollTop <= 2) { if (pv.scrollTop) pv.scrollTop = 0; return; }
+    if (ta.scrollTop >= ta.scrollHeight - ta.clientHeight - 2) {
+      const end = Math.max(0, pv.scrollHeight - pv.clientHeight);
+      if (Math.abs(pv.scrollTop - end) > 1) pv.scrollTop = end;
+      return;
+    }
+    let idx = 0;
+    for (let i = 0; i < blocks.length; i++) {
+      if (+blocks[i].dataset.ln <= topLine + 0.001) idx = i; else break;
+    }
+    const cur = blocks[idx], next = blocks[idx + 1];
+    const curLn = +cur.dataset.ln;
+    const nextLn = next ? +next.dataset.ln : curLn + 1;
+    const pvTop = pv.getBoundingClientRect().top;
+    const curY = cur.getBoundingClientRect().top - pvTop + pv.scrollTop;
+    const nextY = next ? (next.getBoundingClientRect().top - pvTop + pv.scrollTop) : pv.scrollHeight;
+    const frac = Math.min(1, Math.max(0, (topLine - curLn) / Math.max(1, nextLn - curLn)));
+    const target = curY + frac * (nextY - curY);
     if (Math.abs(pv.scrollTop - target) > 1) pv.scrollTop = target;
   }
   const render = () => {
-    pv.innerHTML = miniMd(ta.value) || '<p class="muted" style="font-size:13px">开始写作后，这里会显示排版效果…</p>';
+    pv.innerHTML = miniMd(ta.value);
     const txt = ta.value.replace(/```[\s\S]*?```/g, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/[#*`>\[\]()_-]/g, '');
     const cn = (txt.match(/[\u4e00-\u9fa5]/g) || []).length;
     const en = (txt.match(/[a-zA-Z0-9]+/g) || []).length;
@@ -525,12 +546,18 @@ async function viewEditor(dir, path) {
   // 预览里图片加载完成后高度会变化，重新按当前编辑区位置对齐，避免粘贴截图后左右错位
   pv.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') syncPreviewScroll(); }, true);
 
+  // 保持编辑区滚动位置：避免 ta.focus() 时浏览器按被重置到末尾的选区把视图滚到结尾
+  const keepCaretView = (keepTop, caretPos) => {
+    ta.focus({ preventScroll: true });
+    ta.setSelectionRange(caretPos, caretPos);
+    const caretY = (ta.value.slice(0, caretPos).match(/\n/g) || []).length * mdLineHeight();
+    if (caretY >= keepTop && caretY <= keepTop + ta.clientHeight) ta.scrollTop = keepTop;
+  };
   const replaceSel = (pre, post, def) => {
     const s = ta.selectionStart, t = ta.selectionEnd, sel = ta.value.slice(s, t) || def;
+    const keepTop = ta.scrollTop;
     ta.value = ta.value.slice(0, s) + pre + sel + post + ta.value.slice(t);
-    ta.focus();
-    const c = s + pre.length + sel.length;
-    ta.setSelectionRange(c, c);
+    keepCaretView(keepTop, s + pre.length + sel.length);
     pushUndo(); render();
   };
   // 剪贴板粘贴截图自动上传到图床（与么罗博客一致；非图片粘贴走默认行为）
@@ -556,13 +583,14 @@ async function viewEditor(dir, path) {
 
   const prefixLines = (prefix, def) => {
     const s = ta.selectionStart, t = ta.selectionEnd;
+    const keepTop = ta.scrollTop;
     const ls = ta.value.lastIndexOf('\n', s - 1) + 1;
     const le = ta.value.indexOf('\n', t);
     const end = le < 0 ? ta.value.length : le;
     const chunk = ta.value.slice(ls, end) || def;
     const next = chunk.split('\n').map((l) => prefix + l).join('\n');
     ta.value = ta.value.slice(0, ls) + next + ta.value.slice(end);
-    ta.focus(); ta.setSelectionRange(ls + prefix.length, ls + next.length);
+    keepCaretView(keepTop, ls + prefix.length);
     pushUndo(); render();
   };
 
@@ -603,8 +631,8 @@ async function viewEditor(dir, path) {
   window.__openInsertModal = openInsertModal;
 
   const exec = (cmd) => {
-    if (cmd === 'undo') { const v = undoStack.pop(); if (v !== undefined) { redoStack.push(ta.value); ta.value = v; render(); } return; }
-    if (cmd === 'redo') { const v = redoStack.pop(); if (v !== undefined) { undoStack.push(ta.value); ta.value = v; render(); } return; }
+    if (cmd === 'undo') { const v = undoStack.pop(); if (v !== undefined) { const keepTop = ta.scrollTop; redoStack.push(ta.value); ta.value = v; ta.scrollTop = keepTop; render(); } return; }
+    if (cmd === 'redo') { const v = redoStack.pop(); if (v !== undefined) { const keepTop = ta.scrollTop; undoStack.push(ta.value); ta.value = v; ta.scrollTop = keepTop; render(); } return; }
     if (cmd === 'link') return openInsertModal('link');
     if (cmd === 'image') return openInsertModal('image');
     if (cmd === 'upload') return openInsertModal('image');
@@ -615,10 +643,12 @@ async function viewEditor(dir, path) {
     if (cmd === 'quote') return prefixLines('> ', '引用内容');
     if (cmd === 'ul') return prefixLines('- ', '列表项');
     if (cmd === 'ol') {
-      const s = ta.selectionStart, ls = ta.value.lastIndexOf('\n', s - 1) + 1, le = ta.value.indexOf('\n', s);
+      const s = ta.selectionStart, keepTop = ta.scrollTop;
+      const ls = ta.value.lastIndexOf('\n', s - 1) + 1, le = ta.value.indexOf('\n', s);
       const end = le < 0 ? ta.value.length : le;
       const chunk = ta.value.slice(ls, end) || '列表项';
       ta.value = ta.value.slice(0, ls) + chunk.split('\n').map((l, i) => (i + 1) + '. ' + l).join('\n') + ta.value.slice(end);
+      ta.scrollTop = keepTop;
       pushUndo(); render(); return;
     }
     if (cmd === 'task') return prefixLines('- [ ] ', '待办事项');
@@ -708,17 +738,55 @@ window.__del = async (path, sha) => {
   } catch (e) { toast(e.message); }
 };
 
-/* 极简 Markdown 预览 */
+/* 极简 Markdown 预览：逐块渲染并标注源行号 data-ln，供双栏按行精确对齐 */
 function miniMd(src) {
-  let h = esc(src);
-  h = h.replace(/```([\s\S]*?)```/g, '<pre>$1</pre>')
-    .replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h2>$1</h2>').replace(/^# (.*)$/gm, '<h1>$1</h1>')
+  const lines = (src || '').split('\n');
+  const inline = (t) => esc(t)
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/^> (.*)$/gm, '<blockquote>$1</blockquote>').replace(/^- (.*)$/gm, '<li>$1</li>')
-    .replace(/\n\n/g, '</p><p>');
-  return '<p>' + h + '</p>';
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+  const special = (l) => /^(#{1,6}\s|```|>|\s*[-*+]\s|\s*\d+\.\s|\s*\||\s*(-{3,}|\*{3,}|_{3,})\s*$)/.test(l);
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const ln = i, line = lines[i];
+    if (/^```/.test(line)) {
+      let j = i + 1;
+      while (j < lines.length && !/^```/.test(lines[j])) j++;
+      out.push('<pre data-ln="' + ln + '">' + esc(lines.slice(i + 1, j).join('\n')) + '</pre>');
+      i = j + 1; continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const lv = h[1].length; out.push('<h' + lv + ' data-ln="' + ln + '">' + inline(h[2]) + '</h' + lv + '>'); i++; continue; }
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { out.push('<hr data-ln="' + ln + '">'); i++; continue; }
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) { buf.push(lines[i].replace(/^>\s?/, '')); i++; }
+      out.push('<blockquote data-ln="' + ln + '">' + inline(buf.join(' ')) + '</blockquote>');
+      continue;
+    }
+    if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const row = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = row(lines[i]); i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(row(lines[i])); i++; }
+      out.push('<table data-ln="' + ln + '"><thead><tr>' + head.map((c) => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.map((r) => '<tr>' + r.map((c) => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>');
+      continue;
+    }
+    if (/^\s*(?:[-*+]|\d+\.)\s+/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\s*(?:[-*+]|\d+\.)\s+/.test(lines[i])) { buf.push(lines[i].replace(/^\s*(?:[-*+]|\d+\.)\s+/, '')); i++; }
+      out.push('<ul data-ln="' + ln + '">' + buf.map((x) => '<li>' + inline(x) + '</li>').join('') + '</ul>');
+      continue;
+    }
+    const buf = [line]; i++;
+    while (i < lines.length && lines[i].trim() && !special(lines[i])) { buf.push(lines[i]); i++; }
+    out.push('<p data-ln="' + ln + '">' + inline(buf.join('\n')).replace(/\n/g, '<br>') + '</p>');
+  }
+  return out.join('') || '<p class="muted" style="font-size:13px">开始写作后，这里会显示排版效果…</p>';
 }
 
 /* ---------- 媒体库 ---------- */
