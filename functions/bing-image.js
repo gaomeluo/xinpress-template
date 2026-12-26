@@ -1,14 +1,15 @@
 // Cloudflare Pages Function: 把侧边栏的 header 背景换成微软 Bing 每日一图。
-// 访问 /bing-image 时，服务端拉取 Bing 当日图片，302 跳转到图片地址
-// （浏览器跟随重定向直接从 Bing CDN 加载，不占用本站带宽）。
-// 缓存 6 小时，所以每天至少会自动刷新一次，对齐「每日一图」。
+// 由边缘服务端拉取图片并直接返回图片二进制（缓存 6 小时），浏览器只访问本站域名，
+// 避免国内直连 www.bing.com 缓慢或超时；API 不可用时返回渐变占位图，永不阻塞页面。
 
 const API =
   'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=zh-CN';
 
-// API 不可用时兜底（取自一次真实返回，尺寸已缩到 1366x768）
-const FALLBACK =
-  'https://www.bing.com/th?id=OHR.GaliciaBeach_ZH-CN1246611659_1366x768.jpg&rf=LaDigue_1366x768.jpg&pid=hp';
+const PLACEHOLDER =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">' +
+  '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+  '<stop offset="0" stop-color="#2f6bff"/><stop offset="1" stop-color="#7c3aed"/>' +
+  '</linearGradient></defs><rect width="400" height="240" fill="url(#g)"/></svg>';
 
 export async function onRequest() {
   try {
@@ -17,20 +18,24 @@ export async function onRequest() {
     });
     const data = await res.json();
     // 把原图 1920x1080 缩到 1366x768，侧边栏更省流量
-    const url =
+    const imgUrl =
       'https://www.bing.com' + data.images[0].url.replace(/1920x1080/g, '1366x768');
-    return new Response(null, {
-      status: 302,
+    const img = await fetch(imgUrl, {
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+    });
+    if (!img.ok || !img.body) throw new Error('Bing image fetch failed: ' + img.status);
+    return new Response(img.body, {
+      status: 200,
       headers: {
-        Location: url,
+        'Content-Type': img.headers.get('Content-Type') || 'image/jpeg',
         'Cache-Control': 'public, max-age=21600, s-maxage=21600',
       },
     });
   } catch (e) {
-    return new Response(null, {
-      status: 302,
+    return new Response(PLACEHOLDER, {
+      status: 200,
       headers: {
-        Location: FALLBACK,
+        'Content-Type': 'image/svg+xml',
         'Cache-Control': 'public, max-age=3600',
       },
     });
