@@ -159,7 +159,7 @@ async function navigate(view) {
   main.innerHTML = '<p class="muted">加载中…</p>';
   try {
     if (!state.files.length) await loadTree();
-    if (['site', 'themes', 'migrate', 'new-post', 'categories'].includes(view) && !state.siteCfg) await loadSiteCfg();
+    if (['dashboard', 'site', 'themes', 'migrate', 'new-post', 'categories'].includes(view) && !state.siteCfg) { try { await loadSiteCfg(); } catch (_) {} }
     const views = {
       dashboard: viewDashboard, posts: () => viewList('posts'), pages: () => viewList('pages'),
       'new-post': () => viewEditor(state.newDir || 'posts', null), categories: viewCategories,
@@ -242,9 +242,9 @@ const themeLabel = (t) => ({ corporate: '企业官网', blog: '个人博客', la
 async function viewDashboard() {
   const posts = listMd('content/posts/').length, pages = listMd('content/pages/').length;
   const media = state.files.filter((f) => f.path.startsWith('static/uploads/')).length;
-  const theme = state.siteCfg?.data?.theme || 'corporate';
-  const themeName = themeLabel(theme);
   const live = await liveTheme();
+  const theme = state.siteCfg?.data?.theme || live || 'corporate';
+  const themeName = themeLabel(theme);
   const synced = !live || live === theme;
   $('main').innerHTML = `
     <h1>仪表盘</h1>
