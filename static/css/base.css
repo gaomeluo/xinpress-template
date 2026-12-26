@@ -61,7 +61,7 @@ svg,video,iframe,canvas{max-width:100%}
 .tag.muted{background:#f1f5f9;color:var(--muted)}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:8px 0}
 /* 正文文字柔和浅一档；各级标题、加粗与目录保持深色加重，层级清晰 */
-.content{font-size:15.5px;line-height:1.9;overflow-wrap:anywhere;color:#525252}
+.content{font-size:15.5px;line-height:1.9;overflow-wrap:anywhere;color:#525252;font-weight:400}
 .content h1,.content h2,.content h3,.content h4,.content h5,.content h6,.content strong,.content b{color:#1a1a1a}
 .content h1,.content h2,.content h3{font-weight:800}
 .content h4,.content h5,.content h6{font-weight:700}
