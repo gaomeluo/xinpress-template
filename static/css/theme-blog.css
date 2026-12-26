@@ -5,10 +5,10 @@ body[data-theme=blog],body[data-custom-theme]{
   --shadow:0 6px 30px rgba(60,40,20,.05);
   --serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;
 }
-body[data-theme=blog],body[data-custom-theme] .btn-primary{background:var(--accent)}
-body[data-theme=blog],body[data-custom-theme] .btn-primary:hover{background:#92400e}
-body[data-theme=blog],body[data-custom-theme] .kicker{color:var(--accent)}
-body[data-theme=blog],body[data-custom-theme] .tag{background:var(--soft);color:var(--accent);font-weight:600}
+body[data-theme=blog] .btn-primary,body[data-custom-theme] .btn-primary{background:var(--accent)}
+body[data-theme=blog] .btn-primary:hover,body[data-custom-theme] .btn-primary:hover{background:#92400e}
+body[data-theme=blog] .kicker,body[data-custom-theme] .kicker{color:var(--accent)}
+body[data-theme=blog] .tag,body[data-custom-theme] .tag{background:var(--soft);color:var(--accent);font-weight:600}
 
 /* 顶栏 */
 .blog-header{background:rgba(250,249,247,.92);border-bottom:1px solid var(--border)}
