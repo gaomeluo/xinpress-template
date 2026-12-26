@@ -31,6 +31,8 @@ enableRobotsTXT = true
 [markup]
   [markup.goldmark.renderer]
     unsafe = true
+  [markup.goldmark.extensions]
+    linkify = true
   [markup.highlight]
     noClasses = false
     guessSyntax = true

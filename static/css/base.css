@@ -62,6 +62,7 @@ svg,video,iframe,canvas{max-width:100%}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin:8px 0}
 .content{font-size:15.5px;line-height:1.9;overflow-wrap:anywhere;color:#3d3d3d}
 .content h1,.content h2,.content h3,.content h4,.content h5,.content h6,.content strong{color:#1a1a1a}
+.content a strong,.content a b,.content a em,.content a code{color:inherit}
 .content img{display:block;max-width:100%!important;width:auto;height:auto;border-radius:8px;margin:18px 0}
 .content table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
 .content th,.content td{border:1px solid var(--border);padding:7px 12px;text-align:left}

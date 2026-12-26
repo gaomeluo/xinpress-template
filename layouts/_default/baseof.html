@@ -12,19 +12,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
   <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
-  <link rel="stylesheet" href="/css/base.css?v=20261226g">
+  <link rel="stylesheet" href="/css/base.css?v=20261226h">
   {{ if $isPreview }}
-  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261226g">
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226g">
+  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261226h">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226h">
   <link rel="stylesheet" href="/css/theme-landing.css?v=20261225l">
   {{ else if not $builtin }}
-  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226g">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226h">
   <link rel="stylesheet" href="/themes/{{ $theme }}/theme.css?v=20261225l">
   {{ else }}
-  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261226g">
+  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261226h">
   {{ end }}
   {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
-  <link rel="stylesheet" href="/css/search.css?v=20261226g">
+  <link rel="stylesheet" href="/css/search.css?v=20261226h">
   {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
   <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
@@ -77,6 +77,41 @@
   })();
   </script>
   {{ end }}
+  <script>
+  /* 正文裸网址自动转超链接（补回旧站迁移丢失的链接），新窗口打开 */
+  (function(){
+    function linkify(root){
+      if(!root) return;
+      var walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function(n){
+          if(!n.nodeValue || !/https?:\/\//i.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+          var p=n.parentElement;
+          if(p && p.closest('a,code,pre,script,style')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes=[];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function(n){
+        var text=n.nodeValue, frag=document.createDocumentFragment(), last=0;
+        var re=/https?:\/\/[^\s<>"'（）()【】《》，。；：、！？]+/gi, m;
+        while((m=re.exec(text))!==null){
+          var u=m[0].replace(/[.,;:!?)\]}]+$/,'');
+          if(!u) continue;
+          if(m.index>last) frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+          var a=document.createElement('a');
+          a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=u;
+          frag.appendChild(a);
+          last=m.index+u.length;
+        }
+        if(last===0) return;
+        if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        n.parentNode.replaceChild(frag,n);
+      });
+    }
+    document.querySelectorAll('.content').forEach(linkify);
+  })();
+  </script>
   <script>
   /* 与么罗博客一致：全站链接默认新窗口打开（#锚点与 javascript:/mailto:/tel: 除外） */
   (function(){
