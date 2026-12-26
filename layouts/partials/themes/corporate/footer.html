@@ -1,7 +1,7 @@
 {{- $cfg := .Site.Data.site -}}
 <footer class="site-footer">
   <div class="container foot-inner">
-    <span>{{ $cfg.site.footer }}</span>
+    <span>{{- $f := $cfg.site.footer | htmlEscape -}}{{ replace $f "新页 XinPress" `<a href="https://xinpress.inurl.link/" target="_blank" rel="noopener noreferrer">新页 XinPress</a>` | safeHTML }}</span>
     <span>{{ with $cfg.site.icp }}<a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">{{ . }}</a>{{ end }}</span>
   </div>
 </footer>

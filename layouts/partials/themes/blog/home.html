@@ -14,13 +14,6 @@
       <span class="blog-eyebrow">PERSONAL JOURNAL · 个人博客</span>
       <h1>在文字里，<br><em>慢慢记录</em>每一个想法</h1>
       <p>{{ $cfg.blog.bio }}</p>
-      <div class="blog-hero-meta">
-        <span><b>{{ $total }}</b> 篇文章</span>
-        <i></i>
-        <span><b>{{ .Site.Taxonomies.categories | len }}</b> 个分类</span>
-        <i></i>
-        <span>由 <b>新页 XinPress</b> 驱动</span>
-      </div>
     </div>
     {{ if and (eq $pageNum 1) ($posts | len) }}
     {{ with index $posts 0 }}

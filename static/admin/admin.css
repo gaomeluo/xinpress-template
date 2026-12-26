@@ -6,7 +6,7 @@ a{color:var(--accent);text-decoration:none}
 input,textarea,select{font:inherit}
 .muted{color:var(--muted)}
 .err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 12px;border-radius:8px;margin:14px 0 0;font-size:13px;line-height:1.5}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none}
 .btn:hover{background:#f9fafb}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn-primary:hover{background:#1d4ed8}
@@ -119,10 +119,19 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px}
 th{color:var(--muted);font-weight:600;font-size:12px}
 tr:hover td{background:#f9fafb}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
 .badge.pub{background:#dcfce7;color:#166534}
 .badge.draft{background:#fef3c7;color:#92400e}
-.row-actions{display:flex;gap:8px}
+.row-actions{display:flex;gap:8px;white-space:nowrap;flex-wrap:nowrap}
+/* 文章/页面列表：固定列宽，标题列自适应且路径省略，其余列不折行 */
+table.list-table{table-layout:fixed;width:100%}
+table.list-table th,table.list-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+table.list-table th:first-child,table.list-table td:first-child{white-space:normal}
+table.list-table td:first-child b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.list-table td:first-child .muted{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.list-table th:nth-child(2),table.list-table td:nth-child(2){width:112px}
+table.list-table th:nth-child(3),table.list-table td:nth-child(3){width:82px}
+table.list-table th:nth-child(4),table.list-table td:nth-child(4){width:238px}
 
 /* 编辑器 */
 .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}

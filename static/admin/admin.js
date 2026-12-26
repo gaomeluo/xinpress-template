@@ -284,7 +284,7 @@ async function viewDashboard() {
 function recentTable(limit = 6, data = null) {
   const rows = ((data && data.posts) || state.postCache?.posts || []).slice(0, limit);
   if (!rows.length) return '<p class="muted">加载中…</p>';
-  return `<table><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  return `<table class="list-table"><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
     ${rows.map((r) => `<tr>
       <td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:11px">${esc(r.path)}</span></td>
       <td>${esc(String(r.date).slice(0, 10))}</td>
@@ -331,7 +331,7 @@ async function viewList(dir) {
 }
 
 function postTable(dir, rows) {
-  return rows.length ? `<table><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
+  return rows.length ? `<table class="list-table"><thead><tr><th>标题</th><th>日期</th><th>状态</th><th>操作</th></tr></thead><tbody>
     ${rows.map((r) => `<tr>
       <td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:11px">${esc(r.path)}</span></td>
       <td>${esc(String(r.date).slice(0, 10))}</td>
