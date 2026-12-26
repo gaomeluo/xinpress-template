@@ -509,16 +509,6 @@ async function viewEditor(dir, path) {
     $('ed-count').textContent = words.toLocaleString() + ' 字';
     $('ed-read').textContent = '约 ' + Math.max(1, Math.ceil(words / 350)) + ' 分钟阅读';
     $('ed-save-state').textContent = '未保存更改';
-  };
-  const render = () => {
-    pv.innerHTML = miniMd(ta.value) || '<p class="muted" style="font-size:13px">开始写作后，这里会显示排版效果…</p>';
-    const txt = ta.value.replace(/```[\s\S]*?```/g, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/[#*`>\[\]()_-]/g, '');
-    const cn = (txt.match(/[\u4e00-\u9fa5]/g) || []).length;
-    const en = (txt.match(/[a-zA-Z0-9]+/g) || []).length;
-    const words = cn + en;
-    $('ed-count').textContent = words.toLocaleString() + ' 字';
-    $('ed-read').textContent = '约 ' + Math.max(1, Math.ceil(words / 350)) + ' 分钟阅读';
-    $('ed-save-state').textContent = '未保存更改';
     syncPreviewScroll();
   };
   ta.addEventListener('input', () => { pushUndo(); render(); });
