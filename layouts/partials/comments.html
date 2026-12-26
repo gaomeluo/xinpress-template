@@ -2,31 +2,35 @@
 {{- $cfg := .Site.Data.site -}}
 {{- $c := $cfg.comments -}}
 {{- if and $c $c.enabled (eq ($c.provider | default "giscus") "giscus") $c.repo $c.repoId $c.categoryId -}}
-<section class="xp-comments" id="comments" aria-label="文章评论">
+<section class="xp-comments" id="comments" aria-label="文章评论"
+  data-repo="{{ $c.repo }}"
+  data-repo-id="{{ $c.repoId }}"
+  data-category="{{ $c.category | default "Announcements" }}"
+  data-category-id="{{ $c.categoryId }}"
+  data-mapping="{{ $c.mapping | default "pathname" }}"
+  data-strict="{{ $c.strict | default 0 }}"
+  data-reactions-enabled="{{ $c.reactions | default 1 }}"
+  data-theme="{{ $c.theme | default "light" }}"
+  data-lang="{{ $c.lang | default "zh-CN" }}">
   <h2 class="xp-comments-title">评论区 <small>由 GitHub Discussions 驱动</small></h2>
   <div class="giscus"></div>
   <script>
   (function () {
+    var box = document.getElementById('comments');
+    if (!box) return;
     var mount = function () {
       var s = document.createElement('script');
       s.src = 'https://giscus.app/client.js';
-      s.setAttribute('data-repo', {{ $c.repo | jsonify }});
-      s.setAttribute('data-repo-id', {{ $c.repoId | jsonify }});
-      s.setAttribute('data-category', {{ ($c.category | default "Announcements") | jsonify }});
-      s.setAttribute('data-category-id', {{ $c.categoryId | jsonify }});
-      s.setAttribute('data-mapping', {{ ($c.mapping | default "pathname") | jsonify }});
-      s.setAttribute('data-strict', {{ ($c.strict | default 0) | jsonify }});
-      s.setAttribute('data-reactions-enabled', {{ ($c.reactions | default 1) | jsonify }});
+      ['repo', 'repo-id', 'category', 'category-id', 'mapping', 'strict', 'reactions-enabled', 'theme', 'lang'].forEach(function (k) {
+        s.setAttribute('data-' + k, box.getAttribute('data-' + k) || '');
+      });
       s.setAttribute('data-emit-metadata', '0');
       s.setAttribute('data-input-position', 'bottom');
-      s.setAttribute('data-theme', {{ ($c.theme | default "light") | jsonify }});
-      s.setAttribute('data-lang', {{ ($c.lang | default "zh-CN") | jsonify }});
       s.setAttribute('crossorigin', 'anonymous');
       s.async = true;
       document.body.appendChild(s);
     };
-    var box = document.getElementById('comments');
-    if (!box || !('IntersectionObserver' in window)) return mount();
+    if (!('IntersectionObserver' in window)) return mount();
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); mount(); } });
     }, { rootMargin: '200px' });
