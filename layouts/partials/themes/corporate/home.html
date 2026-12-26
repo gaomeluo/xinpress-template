@@ -16,8 +16,9 @@
         <div class="art-bar"><i></i><i></i><i></i><span>admin · 内容管理</span></div>
         <div class="art-body">
           <div class="art-side"><b>✎ 新页</b><span class="on">仪表盘</span><span>文章</span><span>页面</span><span>媒体库</span><span>外观</span><span>设置</span></div>
-          <div class="art-main"><b>所有文章</b><div class="art-row wide"></div><div class="art-row"></div><div class="art-row wide"></div><div class="art-row"></div></div>
+          <div class="art-main"><b>所有文章</b><div class="art-row wide"></div><div class="art-row"></div><div class="art-row wide"></div><div class="art-row short"></div></div>
         </div>
+        <div class="art-badge"><em>✓</em> 保存即自动发布</div>
       </div>
       {{ end }}
     </div>
@@ -40,6 +41,7 @@
   <div class="posts-grid">
     {{ range first 6 (where .Site.RegularPages "Section" "posts") }}
     <a class="post-card" href="{{ .RelPermalink }}">
+      <div class="pc-thumb">{{ partial "post-thumb.html" (dict "page" .) }}</div>
       <h3>{{ .Title }}</h3>
       <p>{{ .Summary | plainify | truncate 90 }}</p>
       <span class="post-date">{{ .Date.Format "2006-01-02" }}</span>
