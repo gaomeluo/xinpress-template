@@ -260,9 +260,9 @@ async function viewDashboard() {
       <h2>快捷操作</h2>
       <div class="actions" style="margin-top:0">
         <button class="btn btn-primary" onclick="window.__nav('new-post')">✎ 写新文章</button>
-        <button class="btn" onclick="window.__nav('media')">🖼 上传图片</button>
-        <button class="btn" onclick="window.__nav('themes')">🎨 切换主题</button>
-        <button class="btn" onclick="window.__nav('migrate')">📥 迁移老站</button>
+        <button class="btn" onclick="window.__nav('media')">▣ 上传图片</button>
+        <button class="btn" onclick="window.__nav('themes')">◈ 切换主题</button>
+        <button class="btn" onclick="window.__nav('migrate')">⇩ 迁移老站</button>
         <a class="btn" href="/" target="_blank">↗ 查看站点</a>
       </div>
     </div>
@@ -413,7 +413,7 @@ async function viewEditor(dir, path) {
           <div><label>分类</label><select id="e-cats"><option value="">未分类</option>${tax.cats.map((c) => `<option value="${esc(c.slug)}" ${selCats.includes(c.slug) ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select></div>
           <div><label>缩略图（留空自动取正文首图，无图用默认封面）</label>
             <div class="ed-cover-row"><input id="e-cover" type="text" value="${esc(meta.cover || '')}" placeholder="/uploads/... 或 https://...">
-              <button type="button" class="ed-mini-btn" id="ed-cover-pick" title="上传或选择图片">🖼</button>
+              <button type="button" class="ed-mini-btn" id="ed-cover-pick" title="上传或选择图片">选图</button>
               <button type="button" class="ed-mini-btn" id="ed-cover-first" title="取正文第一张图片">首图</button></div>
             <div class="ed-cover-preview" id="ed-cover-preview"></div>
           </div>
@@ -513,6 +513,21 @@ async function viewEditor(dir, path) {
   ta.addEventListener('input', () => { pushUndo(); render(); });
   render();
 
+  // 双栏等宽等高、按比例同步滚动：写作时右侧预览始终与左侧光标位置对应
+  (function syncPaneScroll(){
+    let lock = null;
+    const sync = (from, to) => {
+      if (lock === from) return;
+      lock = from;
+      const fromRange = Math.max(1, from.scrollHeight - from.clientHeight);
+      const toRange = Math.max(0, to.scrollHeight - to.clientHeight);
+      to.scrollTop = (from.scrollTop / fromRange) * toRange;
+      requestAnimationFrame(() => { lock = null; });
+    };
+    ta.addEventListener('scroll', () => sync(ta, pv));
+    pv.addEventListener('scroll', () => sync(pv, ta));
+  })();
+
   const replaceSel = (pre, post, def) => {
     const s = ta.selectionStart, t = ta.selectionEnd, sel = ta.value.slice(s, t) || def;
     ta.value = ta.value.slice(0, s) + pre + sel + post + ta.value.slice(t);
@@ -563,7 +578,7 @@ async function viewEditor(dir, path) {
       <label>${isImg ? '图片地址（URL 或 /uploads/... 路径）' : '链接地址（URL）'}</label>
       <input id="md-url" type="text" placeholder="${isImg ? 'https://... 或点击下面上传' : 'https://...'}">
       ${isImg ? '<label>图片说明（可选）</label><input id="md-alt" type="text" placeholder="图片描述">' : '<label>链接文字</label><input id="md-text" type="text" placeholder="链接文字">'}
-      <div class="ed-upload-line"><input type="file" id="md-file" accept="image/*" hidden><button type="button" class="btn" id="md-pick">📁 上传本地图片到媒体库</button><span class="muted" id="md-msg"></span></div>
+      <div class="ed-upload-line"><input type="file" id="md-file" accept="image/*" hidden><button type="button" class="btn" id="md-pick">▣ 上传本地图片到媒体库</button><span class="muted" id="md-msg"></span></div>
       <div class="actions"><button class="btn btn-primary" id="md-ok">插入</button><button class="btn" id="md-cancel">取消</button></div>`;
     modal.hidden = false;
     $('md-url').focus();
@@ -1161,7 +1176,7 @@ async function viewSite() {
       ${field('site.footer', '页脚版权', d.site.footer)}
       ${field('site.icp', 'ICP 备案号（可留空）', d.site.icp)}
       ${field('site.logo', 'Logo 图片 URL（可留空）', d.site.logo)}
-      <p class="muted" style="margin:12px 0 0">分类在左侧「🗂 分类」中单独管理，支持自定义标题与 URL 路径。</p>
+      <p class="muted" style="margin:12px 0 0">分类在左侧「▥ 分类」中单独管理，支持自定义标题与 URL 路径。</p>
     </div>
     <div class="panel"><h2>图片上传 / 图床</h2>
       <p class="muted" style="margin:0 0 12px">启用外部图床后，写作时<strong>粘贴截图自动上传</strong>，选图也直接上传并返回永久外链（如 <code>https://img.inurl.link/api/paste-upload</code>）；关闭则存入本站媒体库。</p>
