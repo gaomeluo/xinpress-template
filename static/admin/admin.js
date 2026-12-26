@@ -510,23 +510,23 @@ async function viewEditor(dir, path) {
     $('ed-read').textContent = '约 ' + Math.max(1, Math.ceil(words / 350)) + ' 分钟阅读';
     $('ed-save-state').textContent = '未保存更改';
   };
+  const render = () => {
+    pv.innerHTML = miniMd(ta.value) || '<p class="muted" style="font-size:13px">开始写作后，这里会显示排版效果…</p>';
+    const txt = ta.value.replace(/```[\s\S]*?```/g, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/[#*`>\[\]()_-]/g, '');
+    const cn = (txt.match(/[\u4e00-\u9fa5]/g) || []).length;
+    const en = (txt.match(/[a-zA-Z0-9]+/g) || []).length;
+    const words = cn + en;
+    $('ed-count').textContent = words.toLocaleString() + ' 字';
+    $('ed-read').textContent = '约 ' + Math.max(1, Math.ceil(words / 350)) + ' 分钟阅读';
+    $('ed-save-state').textContent = '未保存更改';
+    syncPreviewScroll();
+  };
   ta.addEventListener('input', () => { pushUndo(); render(); });
   render();
+  ta.addEventListener('scroll', syncPreviewScroll, { passive: true });
+  // 预览里图片加载完成后高度会变化，重新按当前编辑区位置对齐，避免粘贴截图后左右错位
+  pv.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') syncPreviewScroll(); }, true);
 
-  // 双栏等宽等高、按比例同步滚动：写作时右侧预览始终与左侧光标位置对应
-  (function syncPaneScroll(){
-    let lock = null;
-    const sync = (from, to) => {
-      if (lock === from) return;
-      lock = from;
-      const fromRange = Math.max(1, from.scrollHeight - from.clientHeight);
-      const toRange = Math.max(0, to.scrollHeight - to.clientHeight);
-      to.scrollTop = (from.scrollTop / fromRange) * toRange;
-      requestAnimationFrame(() => { lock = null; });
-    };
-    ta.addEventListener('scroll', () => sync(ta, pv));
-    pv.addEventListener('scroll', () => sync(pv, ta));
-  })();
 
   const replaceSel = (pre, post, def) => {
     const s = ta.selectionStart, t = ta.selectionEnd, sel = ta.value.slice(s, t) || def;
@@ -638,6 +638,7 @@ async function viewEditor(dir, path) {
     if (mode === 'full') { shell.classList.add('mode-split', 'is-full'); }
     else shell.classList.add('mode-' + mode);
     document.querySelectorAll('.ed-modes .ed-btn').forEach((x) => x.classList.toggle('on', x.dataset.mode === mode));
+     syncPreviewScroll();
   });
   $('e-block').addEventListener('change', (e) => {
     const v = e.target.value; e.target.value = '';
