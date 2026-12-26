@@ -500,6 +500,14 @@ async function viewEditor(dir, path) {
       if (undoStack[undoStack.length - 1] !== ta.value) { undoStack.push(ta.value); if (undoStack.length > 60) undoStack.shift(); redoStack.length = 0; }
     }, 350);
   };
+  // 双栏滚动：仅由编辑区单向驱动预览，绝不反写 textarea.scrollTop，
+  // 避免双向同步互相触发导致打字时输入框自动下滑 / 跳到结尾
+  function syncPreviewScroll() {
+    const fromRange = Math.max(1, ta.scrollHeight - ta.clientHeight);
+    const toRange = Math.max(0, pv.scrollHeight - pv.clientHeight);
+    const target = (ta.scrollTop / fromRange) * toRange;
+    if (Math.abs(pv.scrollTop - target) > 1) pv.scrollTop = target;
+  }
   const render = () => {
     pv.innerHTML = miniMd(ta.value) || '<p class="muted" style="font-size:13px">开始写作后，这里会显示排版效果…</p>';
     const txt = ta.value.replace(/```[\s\S]*?```/g, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/[#*`>\[\]()_-]/g, '');
@@ -516,7 +524,6 @@ async function viewEditor(dir, path) {
   ta.addEventListener('scroll', syncPreviewScroll, { passive: true });
   // 预览里图片加载完成后高度会变化，重新按当前编辑区位置对齐，避免粘贴截图后左右错位
   pv.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') syncPreviewScroll(); }, true);
-
 
   const replaceSel = (pre, post, def) => {
     const s = ta.selectionStart, t = ta.selectionEnd, sel = ta.value.slice(s, t) || def;
