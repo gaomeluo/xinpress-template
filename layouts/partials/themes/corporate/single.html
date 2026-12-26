@@ -13,7 +13,7 @@
           <time>{{ .Date.Format "2006-01-02" }}</time>
           {{ range .Params.categories }}{{ with $.Site.GetPage (printf "/categories/%s" (. | urlize)) }}<a class="tag" href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ end }}{{ end }}
           {{ range .Params.tags }}{{ with $.Site.GetPage (printf "/tags/%s" (. | urlize)) }}<a class="tag muted" href="{{ .RelPermalink }}" target="_blank" rel="noopener">{{ .Title }}</a>{{ end }}{{ end }}
-          <span class="view-count" title="浏览量">👁 浏览量 <b id="xp-views" data-base="{{ .Params.views | default 0 }}">—</b></span>
+          <span class="view-count" title="浏览量">◉ 浏览量 <b id="xp-views" data-base="{{ .Params.views | default 0 }}">—</b></span>
         </div>
       </div>
       {{ with .Params.cover }}<img class="cover" src="{{ . }}" alt="" loading="lazy">{{ end }}
