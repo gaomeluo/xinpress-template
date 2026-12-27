@@ -213,7 +213,9 @@ function parsePost(content) {
   for (const line of m[1].split('\n')) {
     const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
     if (!kv) continue;
-    let v = kv[2].trim().replace(/^["']|["']$/g, '');
+    let v = kv[2].trim();
+    if (v.startsWith('"')) { try { v = JSON.parse(v); } catch (_) { v = v.replace(/^"|"$/g, ''); } }
+    else v = v.replace(/^'|'$/g, '');
     if (v.startsWith('[')) { try { v = JSON.parse(v.replace(/'/g, '"')); } catch (_) { v = []; } }
     meta[kv[1]] = v;
   }
@@ -665,7 +667,7 @@ async function viewEditor(dir, path) {
     if (mode === 'full') { shell.classList.add('mode-split', 'is-full'); }
     else shell.classList.add('mode-' + mode);
     document.querySelectorAll('.ed-modes .ed-btn').forEach((x) => x.classList.toggle('on', x.dataset.mode === mode));
-     syncPreviewScroll();
+    syncPreviewScroll();
   });
   $('e-block').addEventListener('change', (e) => {
     const v = e.target.value; e.target.value = '';
@@ -1222,10 +1224,14 @@ const navPanel = (key, title, items) => `<div class="panel"><h2>${title}</h2>
   <div id="nav-${key}">${navRows(key, items)}</div>
   <div class="actions" style="margin-top:8px"><button type="button" class="btn btn-sm" data-nav-add="${key}">+ 新增菜单项</button></div>
 </div>`;
-const collectNav = (key) => Array.from(document.querySelectorAll(`[data-nav-label="${key}"]`)).map((el, i) => ({
-  label: el.value.trim(), url: document.querySelector(`[data-nav-url="${key}"][data-i="${i}"]`)?.value.trim() || '',
-  blank: !!document.querySelector(`[data-nav-blank="${key}"][data-i="${i}"]`)?.checked
-})).filter((x) => x.label || x.url);
+const collectNav = (key) => Array.from(document.querySelectorAll(`[data-nav-label="${key}"]`)).map((el) => {
+  const row = el.closest('.ed-repeat-row');
+  return {
+    label: el.value.trim(),
+    url: row?.querySelector(`[data-nav-url="${key}"]`)?.value.trim() || '',
+    blank: !!row?.querySelector(`[data-nav-blank="${key}"]`)?.checked
+  };
+}).filter((x) => x.label || x.url);
 
 /* ---------- 站点设置（含三套主题的图文替换） ---------- */
 async function viewSite() {
