@@ -1,18 +1,27 @@
 <!DOCTYPE html>
 <html lang="zxx">
 <head>
+{{- $lhero := .Site.Data.site.landing.hero -}}
+{{- $lname := $lhero.name | default "李小新" -}}
+{{- if eq $lname "你的名字" }}{{ $lname = "李小新" }}{{ end -}}
+{{- $lintro := $lhero.intro -}}
+{{- if or (not $lintro) (eq $lintro "在这里写一句话介绍自己，后台「站点设置」可随时修改全部文字与图片。") }}{{ $lintro = "光山居士，本名李新，90 后，河南光山人，国内资深 SEO、网络营销实战专家、阿里云社区版主、多平台专栏创作者、资深站长与电商运营顾问！" }}{{ end -}}
+{{- $lavatar := $lhero.avatar | default "/lxx/assets/images/portrait/portrait-hero.webp" -}}
+{{- if eq $lavatar "/images/xinpress-portrait.svg" }}{{ $lavatar = "/lxx/assets/images/portrait/portrait-hero.webp" }}{{ end -}}
+{{- $labout := .Site.Data.site.landing.about.image | default "/lxx/assets/images/portrait/lixin-11.webp" -}}
+{{- if eq $labout "/images/default-cover.svg" }}{{ $labout = "/lxx/assets/images/portrait/lixin-11.webp" }}{{ end -}}
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
-<title>{{ .Site.Data.site.landing.hero.name }}-个人主页</title>
+<title>{{ $lname }}-个人主页</title>
 {{- if eq .Site.Params.demo true }}<meta name="robots" content="noindex, follow" />{{ end }}
-<meta name="description" content="{{ .Site.Data.site.landing.hero.intro }}">
+<meta name="description" content="{{ $lintro }}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- Favicon -->
 <link rel="shortcut icon" type="image/x-icon" href="/lxx/assets/images/favicon.ico" />
 <!-- CSS ============================================ --><!-- Vendor CSS -->
 <link rel="stylesheet" href="/lxx/assets/css/vendor/bootstrap.min.css?v=20261225l" />
 <!-- Minify Version -->
-<link rel="preload" as="image" href="{{ .Site.Data.site.landing.hero.avatar | default "/images/xinpress-portrait.svg" }}">
+<link rel="preload" as="image" href="{{ $lavatar }}">
 <link rel="stylesheet" href="/lxx/assets/css/style.css?v=20261225l">
 <style>
 html,body{overflow-x:hidden!important}
@@ -120,8 +129,8 @@ img{max-width:100%!important;height:auto}
           <div class="col-xxl-7">
             <div class="hero-content">
               <h3 class="title-big">{{ .Site.Data.site.landing.hero.greeting }}</h3>
-              <h2 class="title-large">{{ .Site.Data.site.landing.hero.name_prefix }} <span class="shape-mark">{{ .Site.Data.site.landing.hero.name }}</span></h2>
-              <p>{{ .Site.Data.site.landing.hero.intro }}</p>
+              <h2 class="title-large">{{ .Site.Data.site.landing.hero.name_prefix }} <span class="shape-mark">{{ $lname }}</span></h2>
+              <p>{{ $lintro }}</p>
 			  
 			  
               {{- $hbtn := .Site.Data.site.landing.hero -}}
@@ -142,7 +151,7 @@ img{max-width:100%!important;height:auto}
       <div class="hero-shape hero-top-shape"><span></span><span></span><span></span></div>
       <div class="hero-shape hero-bottom-shape"><span></span><span></span><span></span></div>
       <div class="hero-portrait">
-        <div class="image"><img class="img-fluid" src="{{ .Site.Data.site.landing.hero.avatar | default "/images/xinpress-portrait.svg" }}" alt="{{ .Site.Data.site.landing.hero.name }}" fetchpriority="high" decoding="async">
+        <div class="image"><img class="img-fluid" src="{{ $lavatar }}" alt="{{ $lname }}" fetchpriority="high" decoding="async">
           <div class="image-half-round-shape"></div>
         </div>
         <div class="social-link" aria-label="社交媒体">
@@ -165,7 +174,7 @@ img{max-width:100%!important;height:auto}
         <div class="video-info-display-wrapper">
           <div class="row align-items-center">
             <div class="col-xl-5 col-lg-6 col-md-6 col-sm-8 col-10 offset-1 offset-sm-2 offset-md-3 offset-lg-0">
-              <div class="video-card"><img src="{{ .Site.Data.site.landing.about.image | default "/images/default-cover.svg" }}" alt="{{ .Site.Data.site.landing.hero.name }}" loading="lazy" decoding="async"></div>
+              <div class="video-card"><img src="{{ $labout }}" alt="{{ $lname }}" loading="lazy" decoding="async"></div>
             </div>
             <div class="col-xl-6 col-lg-6 col-md-8 offset-md-2 offset-lg-0 offset-xl-1">
               <div class="video-info-content">
