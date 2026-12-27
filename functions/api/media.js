@@ -19,8 +19,9 @@ export async function onRequest({ request, env }) {
   if (!ext) return json({ error: '不支持的图片类型: ' + mime }, 400);
   // 限制单图 4MB
   if (b64.length > 4 * 1024 * 1024 * 1.34) return json({ error: '图片不能超过 4MB' }, 413);
-  const name = body.name || (Date.now() + '-' + Math.random().toString(36).slice(2, 8));
-  const path = 'static/uploads/' + name.replace(/[^a-zA-Z0-9._-]/g, '') + '.' + ext;
+  const rawName = body.name || (Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+  const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, '').replace(/^\.+/, '') || (Date.now() + '-' + Math.random().toString(36).slice(2, 8));
+  const path = 'static/uploads/' + safeName + '.' + ext;
   const r = await putFile(env, path, b64, 'Upload ' + path);
   if (!r.ok) return json({ error: '上传失败', detail: r.data }, r.status);
   // Hugo 会把 static/ 下的文件映射到站点根，例如 static/uploads/a.png -> /uploads/a.png
