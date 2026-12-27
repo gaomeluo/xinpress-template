@@ -12,7 +12,9 @@ function parseMeta(content) {
   for (const line of m[1].split(/\r?\n/)) {
     const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
     if (!kv) continue;
-    let v = kv[2].trim().replace(/^["']|["']$/g, '');
+    let v = kv[2].trim();
+    if (v.startsWith('"')) { try { v = JSON.parse(v); } catch (_) { v = v.replace(/^"|"$/g, ''); } }
+    else v = v.replace(/^'|'$/g, '');
     if (v.startsWith('[')) { try { v = JSON.parse(v.replace(/'/g, '"')); } catch (_) { v = []; } }
     meta[kv[1]] = v;
   }
