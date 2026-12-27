@@ -532,7 +532,7 @@ async function viewEditor(dir, path) {
     if (Math.abs(pv.scrollTop - target) > 1) pv.scrollTop = target;
   }
   const render = () => {
-    pv.innerHTML = miniMd(ta.value);
+    pv.innerHTML = miniMd(normalizeBoldMd(ta.value));
     const txt = ta.value.replace(/```[\s\S]*?```/g, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').replace(/[#*`>\[\]()_-]/g, '');
     const cn = (txt.match(/[\u4e00-\u9fa5]/g) || []).length;
     const en = (txt.match(/[a-zA-Z0-9]+/g) || []).length;
@@ -698,7 +698,7 @@ async function viewEditor(dir, path) {
       cover: $('e-cover').value.trim(), draft: $('e-draft').checked
     };
     if (editorCtx.meta.url) meta2.url = editorCtx.meta.url; // 保留迁移文章的原始 URL
-    const content = buildPost(meta2, ta.value);
+    const content = buildPost(meta2, normalizeBoldMd(ta.value));
     const target = editorCtx.path || `content/${dir}/${slug}.md`;
     $('e-save').disabled = true;
     try {
@@ -739,6 +739,28 @@ window.__del = async (path, sha) => {
     toast('已删除'); state.postCache = null; await loadTree(); navigate('posts');
   } catch (e) { toast(e.message); }
 };
+
+/* 中文加粗规范化：CommonMark/Goldmark 要求 ** 作 opener 时左侧为空白/标点、右侧非标点，
+   作 closer 时左侧非标点、右侧为空白/标点；中文「字**《...》**」会判为非法定界符而原样显示星号。
+   逐对校验 **...** 的定界条件，仅在失效侧补一个空格，让前台与预览一致，不误伤合法加粗 */
+function normalizeBoldMd(src) {
+  const lines = (src || '').split('\n');
+  let fence = false;
+  const isWord = (c) => !!c && /[\u4e00-\u9fa5A-Za-z0-9]/.test(c);
+  const isPunc = (c) => !!c && /[《「『（(\[【，。、：；！？…"'“‘》」』）)】\]"'”’]/.test(c);
+  return lines.map((line) => {
+    if (/^\s*```/.test(line)) { fence = !fence; return line; }
+    if (fence) return line;
+    return line.replace(/\*\*([^*\n]+?)\*\*/g, (m, body, off, full) => {
+      const b = off > 0 ? full[off - 1] : '';
+      const a = off + m.length < full.length ? full[off + m.length] : '';
+      const f = body[0] || '', l = body[body.length - 1] || '';
+      const pre = (isWord(b) && isPunc(f)) ? ' ' : '';
+      const post = (isWord(a) && isPunc(l)) ? ' ' : '';
+      return pre + m + post;
+    });
+  }).join('\n');
+}
 
 /* 极简 Markdown 预览：逐块渲染并标注源行号 data-ln，供双栏按行精确对齐 */
 function miniMd(src) {
