@@ -26,10 +26,6 @@ export async function onRequest({ request, env }) {
     const site = JSON.parse(b64dec(siteR.data.content));
     const raw = site.taxonomies?.categories || [];
     const categories = raw.map((c) => typeof c === 'string' ? { slug: c, title: c } : { slug: String(c.slug || ''), title: String(c.title || c.slug || '') });
-    const counter = {};
-    for (const t of (treeR.data.tree || [])) {
-      if (t.type !== 'blob' || !/^content\/(posts|pages)\/[^/]+\.md$/.test(t.path)) continue;
-    }
     return json({ categories });
   }
 
