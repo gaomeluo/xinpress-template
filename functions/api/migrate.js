@@ -49,19 +49,33 @@ function yamlStr(s) {
   return '"' + String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
 }
 
-async function fetchText(url) {
-  const u = new URL(url);
+function assertPublicUrl(raw) {
+  const u = new URL(raw);
   if (!/^https?:$/.test(u.protocol)) throw new Error('仅支持 http/https');
   const host = u.hostname;
-  if (host === 'localhost' || /^127\.|^10\.|^192\.168\.|^169\.254\.|^0\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) {
+  if (host === 'localhost' || /^127\.|^10\.|^192\.168\.|^169\.254\.|^0\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host.endsWith('.local') || host.endsWith('.internal')) {
     throw new Error('不允许抓取内网地址');
   }
-  const resp = await fetch(url, {
-    redirect: 'follow',
-    headers: { 'User-Agent': 'Mozilla/5.0 (XinPress Migrator)', 'Accept': 'text/html,application/xml,text/xml,*/*' }
-  });
-  if (!resp.ok) throw new Error('抓取失败 HTTP ' + resp.status);
-  return await resp.text();
+  return u;
+}
+
+async function fetchText(url) {
+  // 手动跟随重定向，确保每一跳都校验目标地址，避免跳转到内网（SSRF）
+  let cur = url;
+  for (let i = 0; i < 6; i++) {
+    assertPublicUrl(cur);
+    const resp = await fetch(cur, {
+      redirect: 'manual',
+      headers: { 'User-Agent': 'Mozilla/5.0 (XinPress Migrator)', 'Accept': 'text/html,application/xml,text/xml,*/*' }
+    });
+    if (resp.status >= 300 && resp.status < 400 && resp.headers.get('location')) {
+      cur = new URL(resp.headers.get('location'), cur).href;
+      continue;
+    }
+    if (!resp.ok) throw new Error('抓取失败 HTTP ' + resp.status);
+    return await resp.text();
+  }
+  throw new Error('重定向次数过多');
 }
 
 export async function onRequestPost({ request, env }) {
