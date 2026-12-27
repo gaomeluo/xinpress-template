@@ -82,8 +82,12 @@ export async function signSession(env, username, ttl = 7 * 86400) {
 
 export async function verifySession(env, cookie) {
   if (!cookie || !cookie.includes('.')) return null;
+  // 未绑定 KV 时不可能存在有效会话，优雅返回 null 而不是抛 500
+  if (!env || !env.XINPRESS_KV) return null;
   const [body, sig] = cookie.split('.');
-  const expect = await hmac(await getSecret(env), body);
+  let expect;
+  try { expect = await hmac(await getSecret(env), body); }
+  catch (_) { return null; }
   if (sig !== expect) return null;
   try {
     const payload = JSON.parse(new TextDecoder().decode(unb64u(body)));
