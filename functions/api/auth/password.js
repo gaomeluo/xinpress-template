@@ -1,4 +1,4 @@
-import { requireWrite, getAdmin, hashPassword, json, rand } from '../../_lib/auth.js';
+import { requireWrite, getAdmin, verifyPassword, hashPassword, json, rand } from '../../_lib/auth.js';
 
 export async function onRequestPost({ request, env }) {
   const g = await requireWrite(request, env);
@@ -9,7 +9,7 @@ export async function onRequestPost({ request, env }) {
   const newPwd = body.newPassword || '';
   if (newPwd.length < 8) return json({ error: '新密码至少 8 位' }, 400);
   const admin = await getAdmin(env);
-  if ((await hashPassword(oldPwd, admin.salt)) !== admin.hash) return json({ error: '原密码错误' }, 401);
+  if (!(await verifyPassword(admin, oldPwd))) return json({ error: '原密码错误' }, 401);
   admin.salt = rand(16);
   admin.hash = await hashPassword(newPwd, admin.salt);
   await env.XINPRESS_KV.put('admin', JSON.stringify(admin));
