@@ -17,9 +17,9 @@ export async function onRequest() {
       headers: { 'User-Agent': 'Mozilla/5.0' },
     });
     const data = await res.json();
-    // 把原图缩到 800x450：侧栏显示区域很小，省去约 100KB 流量，国内打开更快
+    // 把原图缩到 Bing 支持的 800x600（54KB，原 1366x768 为 170KB），侧栏更省流量、国内更快
     const imgUrl =
-      'https://www.bing.com' + data.images[0].url.replace(/1920x1080/g, '800x450');
+      'https://www.bing.com' + data.images[0].url.replace(/1920x1080/g, '800x600');
     const img = await fetch(imgUrl, {
       headers: { 'User-Agent': 'Mozilla/5.0' },
     });
