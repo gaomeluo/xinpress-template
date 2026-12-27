@@ -9,7 +9,8 @@ const bustCache = async (env) => {
 const ALLOW_PREFIX = ['content/', 'data/', 'static/uploads/', 'static/themes/'];
 const BIN_EXT = /\.(png|jpe?g|gif|webp|svg|ico|woff2?|ttf)$/i;
 const safePath = (p) => {
-  p = decodeURIComponent(p).replace(/^\/+/, '');
+  try { p = decodeURIComponent(p).replace(/^\/+/, ''); }
+  catch (_) { return null; }
   if (!p || p.includes('..') || !ALLOW_PREFIX.some((x) => p.startsWith(x))) return null;
   // 主题包仅允许样式、配置与预览图，禁止脚本/HTML，避免任意代码注入
   if (p.startsWith('static/themes/')) {
