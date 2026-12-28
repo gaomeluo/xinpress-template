@@ -110,7 +110,31 @@ function enterApp() {
   const updMenu = document.querySelector('.sidebar .menu[data-view="update"]');
   if (updMenu) updMenu.hidden = !!state.status.demoEnabled;
   navigate('dashboard');
+  // 匿名装机心跳 + 官方公告（非演示站，异步静默，失败不影响后台）
+  if (!state.status.demoEnabled) {
+    fetch('/api/update').then((r) => r.ok ? r.json() : null).then((d) => {
+      if (!d) return;
+      const tip = d.notice || (d.hasUpdate ? `发现新版本 v${d.latest}，可在「系统更新」一键无损升级` : '');
+      if (!tip) return;
+      const key = 'xp_notice_' + (d.latest || '') + '_' + tip.slice(0, 24);
+      if (sessionStorage.getItem(key)) return;
+      const bar = document.createElement('div');
+      bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:#eef4ff;border-bottom:1px solid #d6e3ff;color:#245bff;font-size:13px;font-weight:600';
+      bar.innerHTML = '<span>📢 ' + esc(tip) + '</span><span style="display:flex;gap:8px;flex-shrink:0">'
+        + '<button type="button" id="xp-notice-go" style="border:1px solid #b9cfff;background:#fff;color:#245bff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer">'
+        + (d.hasUpdate ? '立即更新' : '知道了') + '</button>'
+        + '<button type="button" id="xp-notice-x" style="border:0;background:transparent;color:#64748b;font-size:16px;cursor:pointer" aria-label="关闭">×</button></span>';
+      const host = document.querySelector('#app .admin-bar');
+      if (host) host.insertAdjacentElement('afterend', bar);
+      const go = bar.querySelector('#xp-notice-go');
+      if (go) go.addEventListener('click', () => d.hasUpdate ? navigate('update') : (sessionStorage.setItem(key, '1'), bar.remove()));
+      const x = bar.querySelector('#xp-notice-x');
+      if (x) x.addEventListener('click', () => { sessionStorage.setItem(key, '1'); bar.remove(); });
+    }).catch(() => {});
+  }
 }
+
+
 
 $('g-eye').addEventListener('click', () => {
   const p = $('g-pass');
