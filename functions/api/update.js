@@ -5,7 +5,7 @@ import { upstreamFetch, upstreamRepo, isSystemFile, isUserData } from '../_lib/u
 
 const PLAN_KEY = 'system_update_plan';
 const INSTALL_ID_KEY = 'xp_install_id';
-const STATS_ENDPOINT = 'https://stats.inurl.link/ping';
+const STATS_ENDPOINT = 'https://xinpress.inurl.link/api/stats/ping';
 const BATCH = 14; // 每批最多处理文件数，控制 Cloudflare 单请求 subrequest 数（< 50）
 
 /* 匿名装机心跳：仅上报随机 install_id + 版本号 + 部署类型，不含邮箱/域名/IP。
