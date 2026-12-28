@@ -4,7 +4,31 @@ import { getFile, ghFetch, ghConfig } from '../_lib/github.js';
 import { upstreamFetch, upstreamRepo, isSystemFile, isUserData } from '../_lib/upstream.js';
 
 const PLAN_KEY = 'system_update_plan';
+const INSTALL_ID_KEY = 'xp_install_id';
+const STATS_ENDPOINT = 'https://stats.inurl.link/ping';
 const BATCH = 14; // 每批最多处理文件数，控制 Cloudflare 单请求 subrequest 数（< 50）
+
+/* 匿名装机心跳：仅上报随机 install_id + 版本号 + 部署类型，不含邮箱/域名/IP。
+   异步非阻塞，失败静默，绝不影响后台检查更新。 */
+async function pingStats(kv, version, deploy, ctx) {
+  try {
+    let id = kv ? await kv.get(INSTALL_ID_KEY) : null;
+    if (!id) {
+      id = (globalThis.crypto?.randomUUID
+        ? globalThis.crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+      if (kv) await kv.put(INSTALL_ID_KEY, id);
+    }
+    const task = fetch(STATS_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ install_id: id, version: version || '', deploy: deploy || 'cloud' }),
+      signal: AbortSignal.timeout(3000)
+    }).catch(() => {});
+    if (ctx && ctx.waitUntil) ctx.waitUntil(task);
+    else await Promise.race([task, new Promise((r) => setTimeout(r, 250))]);
+  } catch (_) {}
+}
 
 const b64dec = (s) => new TextDecoder().decode(Uint8Array.from(atob((s || '').replace(/\n/g, '')), (c) => c.charCodeAt(0)));
 const readVer = async (fetcher, env) => {
@@ -22,7 +46,7 @@ function cmpVer(a, b) {
   return 0;
 }
 
-export async function onRequest({ request, env }) {
+export async function onRequest({ request, env, ctx }) {
   if (request.method !== 'GET' && request.method !== 'POST') return json({ error: '不支持的方法' }, 405);
   const isDemo = demoEnabled(request, env);
   if (request.method === 'POST') {
@@ -38,8 +62,13 @@ export async function onRequest({ request, env }) {
   const remoteVer = await readVer(upstreamFetch, env);
   if (!remoteVer || !remoteVer.version) return json({ error: '无法读取上游版本信息，请稍后重试' }, 502);
 
-  /* ---------- GET：检查更新 ---------- */
+  /* ---------- GET：检查更新（同时上报匿名心跳） ---------- */
   if (request.method === 'GET') {
+    // 演示站不计入装机统计
+    if (!isDemo) {
+      const deploy = env && env.XP_STANDALONE ? 'server' : 'cloud';
+      await pingStats(kv, localVer?.version || '0.0.0', deploy, ctx);
+    }
     let plan = null;
     try { if (kv) plan = JSON.parse(await kv.get(PLAN_KEY) || 'null'); } catch (_) {}
     return json({
@@ -47,6 +76,7 @@ export async function onRequest({ request, env }) {
       latest: remoteVer.version,
       released: remoteVer.released || '',
       changelog: remoteVer.changelog || [],
+      notice: remoteVer.notice || '',
       upstream,
       demoOnly: isDemo,
       hasUpdate: cmpVer(remoteVer.version, localVer?.version || '0.0.0') > 0,
