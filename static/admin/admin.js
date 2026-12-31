@@ -106,32 +106,26 @@ function enterApp() {
   document.body.classList.toggle('readonly', ro);
   $('ro-badge').hidden = !ro;
   $('who').textContent = (state.status.username || '') + (ro ? ' · 演示访客' : '');
+  // 顶栏显示当前站点名（避免多站后台混淆，箭头处不再空白）
+  (async function(){
+    var el = document.getElementById('bar-site');
+    if (!el) return;
+    var name = '';
+    try {
+      var html = await fetch('/', { cache: 'no-store' }).then(function(r){ return r.text(); });
+      var m = /<title>\s*([^<]+?)\s*<\/title>/i.exec(html);
+      if (m) name = m[1].trim();
+    } catch (e) {}
+    if (!name && state.status.repo) name = String(state.status.repo).split('/').pop();
+    el.textContent = name;
+    el.hidden = !name;
+  })();
   // 系统更新面向客户标准系统；演示站含专属预览资源，不提供更新入口
   const updMenu = document.querySelector('.sidebar .menu[data-view="update"]');
   if (updMenu) updMenu.hidden = !!state.status.demoEnabled;
   navigate('dashboard');
-  // 匿名装机心跳 + 官方公告（非演示站，异步静默，失败不影响后台）
-  if (!state.status.demoEnabled) {
-    fetch('/api/update').then((r) => r.ok ? r.json() : null).then((d) => {
-      if (!d) return;
-      const tip = d.notice || (d.hasUpdate ? `发现新版本 v${d.latest}，可在「系统更新」一键无损升级` : '');
-      if (!tip) return;
-      const key = 'xp_notice_' + (d.latest || '') + '_' + tip.slice(0, 24);
-      if (sessionStorage.getItem(key)) return;
-      const bar = document.createElement('div');
-      bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:#eef4ff;border-bottom:1px solid #d6e3ff;color:#245bff;font-size:13px;font-weight:600';
-      bar.innerHTML = '<span>📢 ' + esc(tip) + '</span><span style="display:flex;gap:8px;flex-shrink:0">'
-        + '<button type="button" id="xp-notice-go" style="border:1px solid #b9cfff;background:#fff;color:#245bff;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer">'
-        + (d.hasUpdate ? '立即更新' : '知道了') + '</button>'
-        + '<button type="button" id="xp-notice-x" style="border:0;background:transparent;color:#64748b;font-size:16px;cursor:pointer" aria-label="关闭">×</button></span>';
-      const host = document.querySelector('#app .admin-bar');
-      if (host) host.insertAdjacentElement('afterend', bar);
-      const go = bar.querySelector('#xp-notice-go');
-      if (go) go.addEventListener('click', () => d.hasUpdate ? navigate('update') : (sessionStorage.setItem(key, '1'), bar.remove()));
-      const x = bar.querySelector('#xp-notice-x');
-      if (x) x.addEventListener('click', () => { sessionStorage.setItem(key, '1'); bar.remove(); });
-    }).catch(() => {});
-  }
+  // 匿名装机心跳（非演示站，异步静默，失败不影响后台）；公告统一在「系统更新」页展示，不在顶栏下插入占位条
+  if (!state.status.demoEnabled) fetch('/api/update').catch(() => {});
 }
 
 
@@ -178,6 +172,7 @@ $('btn-logout').addEventListener('click', async () => {
 
 /* ---------- 导航 ---------- */
 async function navigate(view) {
+  state.view = view;
   document.querySelectorAll('.menu').forEach((m) => m.classList.toggle('active', m.dataset.view === view));
   const main = $('main');
   main.innerHTML = '<p class="muted">加载中…</p>';
@@ -315,7 +310,7 @@ function recentTable(limit = 6, data = null) {
       <td><b>${esc(r.title)}</b><br><span class="muted" style="font-size:11px">${esc(r.path)}</span></td>
       <td>${esc(String(r.date).slice(0, 10))}</td>
       <td><span class="badge ${r.draft ? 'draft' : 'pub'}">${r.draft ? '草稿' : '已发布'}</span></td>
-      <td><div class="row-actions"><button class="btn btn-sm" onclick="window.__edit('posts', '${encodeURIComponent(r.path)}')">编辑</button></div></td>
+      <td><div class="row-actions"><button class="btn btn-sm" onclick="window.__edit('posts', '${encodeURIComponent(r.path)}')">编辑</button><button class="btn btn-sm btn-danger" onclick="window.__del('${encodeURIComponent(r.path)}', '${encodeURIComponent(r.sha)}')">删除</button></div></td>
     </tr>`).join('')}
   </tbody></table>`;
 }
@@ -428,6 +423,7 @@ async function viewEditor(dir, path) {
     <div class="ed-top"><div><h1>${path ? '编辑文章' : '新建文章'}</h1><p class="muted">Markdown 写作 · 保存即自动发布</p></div>
       <div class="ed-top-actions"><span id="ed-save-state" class="ed-save-state"></span>
         <button class="btn btn-primary" id="e-save">保存文章</button>
+        ${path ? `<button class="btn btn-danger" id="e-del">删除文章</button>` : ''}
         <button class="btn" onclick="window.__nav('${dir === 'posts' ? 'posts' : 'pages'}')">返回列表</button></div>
     </div>
     <div class="editor-shell" id="editor-shell">
@@ -710,6 +706,7 @@ async function viewEditor(dir, path) {
     else if (k === 'Tab') { e.preventDefault(); replaceSel('  ', '', ''); }
   });
 
+  if (path && $('e-del')) $('e-del').addEventListener('click', () => window.__del(path, sha));
   $('e-save').addEventListener('click', async () => {
     const title = $('e-title').value.trim();
     if (!title) return toast('请填写标题');
@@ -760,7 +757,9 @@ window.__del = async (path, sha) => {
   if (!confirm('确定删除 ' + path + '？此操作会提交一次删除 commit。')) return;
   try {
     await api('/api/content/' + path + '?sha=' + encodeURIComponent(sha), { method: 'DELETE' });
-    toast('已删除'); state.postCache = null; await loadTree(); navigate('posts');
+    toast('已删除'); state.postCache = null; await loadTree();
+    const back = state.view === 'pages' ? 'pages' : 'posts';
+    navigate(back);
   } catch (e) { toast(e.message); }
 };
 

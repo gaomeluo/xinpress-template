@@ -97,6 +97,7 @@ textarea{resize:vertical;line-height:1.6}
 .admin-bar{position:fixed;top:0;left:0;right:0;height:48px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:50}
 .site-name{color:#fff;font-weight:700;font-size:15px}
 .site-name small{color:#9ca3af;font-weight:400;font-size:12px;margin-left:8px}
+.bar-site{padding-left:14px;margin-left:14px;border-left:1px solid rgba(255,255,255,.22);color:#cbd5e1;font-size:13px;font-weight:600;white-space:nowrap}
 .bar-right{display:flex;align-items:center;gap:14px}
 .who{font-size:13px;color:#d1d5db}
 .admin-body{display:flex;padding-top:48px;min-height:100vh}
